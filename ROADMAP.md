@@ -17,9 +17,9 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 
 **2.1.0 shipped 2026-11-15** (tag `v2.1.0`, build 21): callouts with a Markdown flavor setting (F27), the first cherry-picked upstream round (H15), updated libraries (H14), Mermaid 12.3.0 (H13), the spare-reader setting (F28) and the end of the reader/editor diagram size difference (F22). Chosen as 2.1.0 rather than 2.0.4 for the weight of the change, not 3.0, because nothing changes for a reader's documents, settings or supported Macs.
 
-**Next (2.2):** the upstream features approved on 2026-11-12 and the ones chosen from the first monthly watch (H16), on top of the export rewrite already on `main` (F29). Picked on `sync/upstream-2.2-features` on 2026-11-19; the navigator's + menu came in without lasting folder grants, so no new entitlement. Left before release: review fixes, a hand test, and the merge.
+**2.2.0 shipped 2026-11-19** (tag `v2.2.0`, build 22): the export rewrite (F29), the third upstream round (H16) and Edit as plain text (F13).
 
-**Then (2.3):** F19, F7 and S7, moved from 2.2 on 2026-11-19 so 2.2 carries the upstream imports. S7 matters most for the security posture, and overlaps the bookmarks the navigator menu brings; F19 has an open sandbox question to settle first.
+**Next (2.3):** F7 and F19. S7 was dropped from the plan on 2026-11-19: trusted folders and bookmarks are not wanted, and the `/` read-only entitlement stays. F19 has an open sandbox question to settle first.
 
 **Unscheduled:** the ideas, upstream work and housekeeping under Open.
 
@@ -27,9 +27,9 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 
 | ID | Item | Where it stands | Release |
 |---|---|---|---|
-| **F19** | Quick Look repair setting | A setting that checks Belvedere’s Quick Look extension is the one handling Markdown, and repairs it. Open question: can a sandboxed app do that at all. | 2.3 candidate |
-| **F7** | ⌘R reload from disk | Revert to Saved is done; re-reading a file that has no local changes is not. | 2.3 candidate |
-| **S7** | Trusted folders and bookmarks | Trust a folder, take a security-scoped bookmark, and drop the `/` read-only entitlement. | 2.3 candidate |
+| **F19** | Quick Look repair setting | A setting that checks Belvedere’s Quick Look extension is the one handling Markdown, and repairs it. Open question: can a sandboxed app do that at all. | 2.3 |
+| **F7** | ⌘R reload from disk | Revert to Saved is done; re-reading a file that has no local changes is not. | 2.3 |
+| **S7** | Trusted folders and bookmarks | Trust a folder, take a security-scoped bookmark, and drop the `/` read-only entitlement. Not planned (decided 2026-11-19). | — |
 | **F12** | Reword the “Continue” button on leaving edit mode | Idea: the word does not say the changes stay unsaved. | — |
 | **F14** | Drop a folder on a window or sidebar to open it | Works on the Dock icon only. | — |
 | **F15** | Search the text of files across the opened folder | Idea, on ⇧⌘F, beside Go to File on ⇧⌘O. | — |
@@ -48,7 +48,7 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 
 Newest release first.
 
-### Next release (not yet released)
+### 2.2.0 (released 2026-11-19)
 
 | ID | Item | Outcome |
 |---|---|---|
