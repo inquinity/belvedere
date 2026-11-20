@@ -69,11 +69,19 @@ enum EditExitPolicy {
         hasDocument
     }
 
-    /// File › Revert to Saved (⌘R): like Save, only with unsaved changes --
-    /// and only when there is a version on disk to go back to, which an
-    /// untitled document does not have.
-    static func isRevertCommandEnabled(hasUnsavedChanges: Bool, hasFile: Bool) -> Bool {
-        hasFile && hasUnsavedChanges
+    /// File › Revert to Saved (⌘R): offered whenever there is a file on disk
+    /// to go back to or re-read, which an untitled document does not have.
+    /// With unsaved changes it discards them (after a confirmation); without
+    /// any it re-reads the file, so the reader can pick up a change made
+    /// elsewhere on demand.
+    static func isRevertCommandEnabled(hasFile: Bool) -> Bool {
+        hasFile
+    }
+
+    /// Discarding work needs a confirmation; re-reading an unchanged file
+    /// loses nothing and does not.
+    static func revertNeedsConfirmation(hasUnsavedChanges: Bool) -> Bool {
+        hasUnsavedChanges
     }
 
     // MARK: - Setting

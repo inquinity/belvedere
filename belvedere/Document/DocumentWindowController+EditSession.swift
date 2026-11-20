@@ -224,14 +224,35 @@ extension DocumentWindowController {
     /// File › Revert to Saved (⌘R): go back to the version on disk, after the
     /// same confirmation the leave-edit-mode prompt uses. While editing, the
     /// saved version is loaded into the editor and editing continues; outside
-    /// edit mode the kept draft is dropped. Like Save, only with unsaved
-    /// changes, and only for a document with a file to go back to.
+    /// edit mode the kept draft is dropped. With nothing unsaved there is
+    /// nothing to confirm: the file is simply re-read. Only for a document
+    /// with a file on disk.
     @IBAction func revertDocumentToSaved(_ sender: Any?) {
-        guard EditExitPolicy.isRevertCommandEnabled(hasUnsavedChanges: hasUnsavedEditorChanges,
-                                                    hasFile: currentFileURL != nil),
+        guard EditExitPolicy.isRevertCommandEnabled(hasFile: currentFileURL != nil),
               !isEditorCommitInFlight,
               documentWindow.attachedSheet == nil else {
             NSSound.beep()
+            return
+        }
+        if isEditing, let editor = mainSplit?.editorViewController {
+            // The flag that tracks unsaved edits can lag a keystroke behind
+            // the editor, so ask the editor: a just-typed edit must be
+            // confirmed, not discarded.
+            editor.fetchMarkdown { [weak self] local in
+                guard let self, self.documentWindow.attachedSheet == nil,
+                      !self.isEditorCommitInFlight else { return }
+                let baseline = self.editorBaselineMarkdown ?? self.currentMarkdown
+                let edited = self.hasUnsavedEditorChanges || (local != nil && local != baseline)
+                self.revert(confirming: edited)
+            }
+        } else {
+            revert(confirming: hasUnsavedEditorChanges)
+        }
+    }
+
+    private func revert(confirming hasUnsavedChanges: Bool) {
+        guard EditExitPolicy.revertNeedsConfirmation(hasUnsavedChanges: hasUnsavedChanges) else {
+            revertToSavedVersion()
             return
         }
         confirmRevertingEdits { [weak self] in
