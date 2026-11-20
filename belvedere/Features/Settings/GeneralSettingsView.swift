@@ -13,6 +13,8 @@ struct GeneralSettingsView: View {
     /// through `SpareReaderSetting` and tells the pool. See there.
     @AppStorage(SpareReaderSetting.disabledDefaultsKey) private var spareReaderDisabled = false
     @Bindable private var model = SettingsModel.shared
+    @State private var quickLookStatus: QuickLookExtensionStatus?
+    @State private var copiedRepairCommands = false
 
     var body: some View {
         Form {
@@ -201,6 +203,33 @@ struct GeneralSettingsView: View {
                 Text(L("The app the Open button in the document toolbar uses first. Its menu still offers every other installed app."))
             }
 
+            Section {
+                LabeledContent(L("Belvedere's Quick Look extension")) {
+                    Text(quickLookStatusText)
+                        .foregroundStyle(quickLookStatus == .enabled ? Color.secondary : Color.primary)
+                }
+                HStack {
+                    Button(L("Open Quick Look Extensions…")) {
+                        Self.openExtensionsSettings()
+                    }
+                    Button(copiedRepairCommands ? L("Copied") : L("Copy Repair Commands")) {
+                        let pasteboard = NSPasteboard.general
+                        pasteboard.clearContents()
+                        pasteboard.setString(
+                            QuickLookExtensionStatus.repairCommands(
+                                appPath: Bundle.main.bundleURL.path,
+                                identifier: QuickLookExtensionStatus.extensionIdentifier),
+                            forType: .string)
+                        copiedRepairCommands = true
+                    }
+                    Button(L("Check Again")) { refreshQuickLookStatus() }
+                }
+            } header: {
+                Text(L("Quick Look"))
+            } footer: {
+                Text(L("If a space-bar preview of a Markdown file shows plain text, another app's extension may be handling it. Turn Belvedere's on in System Settings, or paste the repair commands into Terminal, which re-register it and reset Quick Look. Belvedere never runs them itself."))
+            }
+
             // The "Command line tools -> Install..." section is removed in this
             // fork. M3 orphaned the CLI installer: the menu item and the
             // apple-events entitlement went, and the `markdown-preview` binary
@@ -217,6 +246,31 @@ struct GeneralSettingsView: View {
         .onAppear {
             model.refreshFromExternalSources()
             model.reloadOpenTargets()
+            refreshQuickLookStatus()
+        }
+    }
+
+    private var quickLookStatusText: String {
+        switch quickLookStatus {
+        case .enabled: return L("On")
+        case .disabled: return L("Off")
+        case .notRegistered: return L("Not registered")
+        case .unknown: return L("Cannot tell")
+        case nil: return L("Checking…")
+        }
+    }
+
+    private func refreshQuickLookStatus() {
+        quickLookStatus = nil
+        Task.detached {
+            let status = QuickLookExtensionStatus.current()
+            await MainActor.run { quickLookStatus = status }
+        }
+    }
+
+    private static func openExtensionsSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.ExtensionsPreferences") {
+            NSWorkspace.shared.open(url)
         }
     }
 

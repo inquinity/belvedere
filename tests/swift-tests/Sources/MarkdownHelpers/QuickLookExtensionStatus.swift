@@ -1,0 +1,1 @@
+../../../../belvedere/Features/Settings/QuickLookExtensionStatus.swift

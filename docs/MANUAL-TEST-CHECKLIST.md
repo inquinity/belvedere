@@ -372,3 +372,12 @@ check missed.
   once; the previews then follow your saved settings.
 - **"Save as PDF" in the system print panel can be pointed inside an application.** It is the one
   write path that does not go through the app-bundle guard, and the path is the reader's own choice.
+
+## Quick Look repair (Settings ▸ General ▸ Quick Look)
+
+| Do | EXPECT / FAIL IF |
+|---|---|
+| Open Settings ▸ General and scroll to **Quick Look** | EXPECT the line reads **On** when the extension is enabled. FAIL IF it stays on "Checking…", or reads "Cannot tell" on an installed release build (the sandbox may forbid `pluginkit`; if so, record it in FORK-NOTES under the repair item) |
+| Turn the extension off in System Settings, then **Check Again** | EXPECT **Off** |
+| **Open Quick Look Extensions…** | EXPECT System Settings opens at Extensions |
+| **Copy Repair Commands**, paste into a text field | EXPECT four commands naming this app's path; the button reads **Copied** |
