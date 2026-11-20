@@ -15,6 +15,7 @@ struct GeneralSettingsView: View {
     @Bindable private var model = SettingsModel.shared
     @State private var quickLookStatus: QuickLookExtensionStatus?
     @State private var copiedRepairCommands = false
+    @State private var isCheckingQuickLook = false
 
     var body: some View {
         Form {
@@ -261,15 +262,20 @@ struct GeneralSettingsView: View {
     }
 
     private func refreshQuickLookStatus() {
+        guard !isCheckingQuickLook else { return }
+        isCheckingQuickLook = true
         quickLookStatus = nil
         Task.detached {
             let status = QuickLookExtensionStatus.current()
-            await MainActor.run { quickLookStatus = status }
+            await MainActor.run {
+                quickLookStatus = status
+                isCheckingQuickLook = false
+            }
         }
     }
 
     private static func openExtensionsSettings() {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.ExtensionsPreferences") {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension") {
             NSWorkspace.shared.open(url)
         }
     }

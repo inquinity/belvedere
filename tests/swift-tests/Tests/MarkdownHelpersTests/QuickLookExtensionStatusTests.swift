@@ -29,4 +29,9 @@ final class QuickLookExtensionStatusTests: XCTestCase {
         XCTAssertTrue(text.contains("pluginkit -e use -i \(id)"))
         XCTAssertTrue(text.contains("qlmanage -r cache"))
     }
+
+    func testRepairCommandsEscapeASingleQuoteInThePath() {
+        let text = QuickLookExtensionStatus.repairCommands(appPath: "/Users/o'brien/Belvedere.app", identifier: id)
+        XCTAssertTrue(text.contains("'/Users/o'\\''brien/Belvedere.app/Contents/PlugIns/belvedere-quick-look.appex'"))
+    }
 }

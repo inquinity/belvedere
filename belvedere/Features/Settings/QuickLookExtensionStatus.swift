@@ -44,8 +44,9 @@ enum QuickLookExtensionStatus: Equatable {
     static func repairCommands(appPath: String, identifier: String) -> String {
         let appex = (appPath as NSString).appendingPathComponent(
             "Contents/PlugIns/belvedere-quick-look.appex")
+        let quoted = "'" + appex.replacingOccurrences(of: "'", with: "'\\''") + "'"
         return """
-        pluginkit -a '\(appex)'
+        pluginkit -a \(quoted)
         pluginkit -e use -i \(identifier)
         qlmanage -r
         qlmanage -r cache
@@ -66,8 +67,12 @@ enum QuickLookExtensionStatus: Equatable {
         } catch {
             return .unknown
         }
+        // A hung pluginkit must not leave the pane on "Checking…" forever.
+        let watchdog = DispatchWorkItem { if process.isRunning { process.terminate() } }
+        DispatchQueue.global().asyncAfter(deadline: .now() + 5, execute: watchdog)
         let data = pipe.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
+        watchdog.cancel()
         guard process.terminationStatus == 0,
               let text = String(data: data, encoding: .utf8) else { return .unknown }
         return parse(text, identifier: extensionIdentifier)

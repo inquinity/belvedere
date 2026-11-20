@@ -234,7 +234,24 @@ extension DocumentWindowController {
             NSSound.beep()
             return
         }
-        guard EditExitPolicy.revertNeedsConfirmation(hasUnsavedChanges: hasUnsavedEditorChanges) else {
+        if isEditing, let editor = mainSplit?.editorViewController {
+            // The flag that tracks unsaved edits can lag a keystroke behind
+            // the editor, so ask the editor: a just-typed edit must be
+            // confirmed, not discarded.
+            editor.fetchMarkdown { [weak self] local in
+                guard let self, self.documentWindow.attachedSheet == nil,
+                      !self.isEditorCommitInFlight else { return }
+                let baseline = self.editorBaselineMarkdown ?? self.currentMarkdown
+                let edited = self.hasUnsavedEditorChanges || (local != nil && local != baseline)
+                self.revert(confirming: edited)
+            }
+        } else {
+            revert(confirming: hasUnsavedEditorChanges)
+        }
+    }
+
+    private func revert(confirming hasUnsavedChanges: Bool) {
+        guard EditExitPolicy.revertNeedsConfirmation(hasUnsavedChanges: hasUnsavedChanges) else {
             revertToSavedVersion()
             return
         }

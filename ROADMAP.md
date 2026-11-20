@@ -28,7 +28,7 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 | ID | Item | Where it stands | Release |
 |---|---|---|---|
 | **F19** | Quick Look repair setting | Built as status plus guidance: Belvedere reads the extension's state and offers System Settings and copyable repair commands, never running them itself. Needs a hand test of whether the sandbox lets it read the state. | 2.3 |
-| **F7** | ⌘R reload from disk | Revert to Saved is done; re-reading a file that has no local changes is not. | 2.3 |
+| **F7** | ⌘R reload from disk | Revert to Saved (⌘R) discards unsaved changes after a confirmation, and now re-reads a file that has no local changes. Built on `feat/reload-from-disk`; needs a hand test. | 2.3 |
 | **S7** | Trusted folders and bookmarks | Trust a folder, take a security-scoped bookmark, and drop the `/` read-only entitlement. Not planned (decided 2026-11-19). | — |
 | **F12** | Reword the “Continue” button on leaving edit mode | Idea: the word does not say the changes stay unsaved. | — |
 | **F14** | Drop a folder on a window or sidebar to open it | Works on the Dock icon only. | — |
