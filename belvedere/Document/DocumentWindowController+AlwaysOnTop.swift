@@ -57,8 +57,7 @@ extension DocumentWindowController {
             return EditExitPolicy.isSaveAsCommandEnabled(hasDocument: canToggleEditMode)
         }
         if menuItem.action == #selector(revertDocumentToSaved(_:)) {
-            return EditExitPolicy.isRevertCommandEnabled(hasUnsavedChanges: hasUnsavedEditorChanges,
-                                                         hasFile: currentFileURL != nil)
+            return EditExitPolicy.isRevertCommandEnabled(hasFile: currentFileURL != nil)
         }
         if menuItem.action == #selector(searchForDocument(_:)) {
             // Greyed out rather than opening a palette with nothing to search.

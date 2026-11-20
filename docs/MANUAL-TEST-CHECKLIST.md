@@ -196,7 +196,8 @@ From the Save-button work, offered upstream in [PR #379](https://github.com/pluk
 | After Continue, **⌘S** and File › Save… still write the draft | They used to be disabled there — the only way to write the draft was to close the window |
 | Revert… and File › **Revert to Saved** (⌘R) confirm first; on that sheet Return does nothing and Escape cancels | Deliberate: Cancel takes Escape and Revert is marked destructive, so Return can never discard edits |
 | **Save As…** opens a panel pre-filled with the current name and folder; the window follows the new file and the original is untouched | Offered with or without changes. An untitled document gets the same panel as Save |
-| Menu states: Save and Revert to Saved **off** with nothing changed; Save As… **on** for any open document | Revert also stays off for an untitled document — there is nothing on disk to go back to |
+| Menu states: Save **off** with nothing changed; Revert to Saved and Save As… **on** for any open document that has a file | Revert stays off for an untitled document — there is nothing on disk to go back to |
+| ⌘R with no unsaved changes re-reads the file: change it in another app while the window is in the background, press ⌘R | The new text appears at once, with no confirmation sheet, in reader and in edit mode |
 | Settings › General › Editing › *Leave edit mode without asking to save* restores the silent exit | Off by default; takes effect on the next exit without reopening the window |
 
 ## 5b. Opening a folder

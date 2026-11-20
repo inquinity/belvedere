@@ -10,4 +10,4 @@ bin/compose-release-notes.sh builds <version>.md from this file; this comment
 and the heading above are dropped. See docs/RELEASE-AUTOMATION.md.
 -->
 
-_(nothing yet)_
+- **⌘R reloads the file from disk.** File ▸ Revert to Saved now works on an unchanged document too, re-reading the file with no confirmation; with unsaved edits it still asks before discarding them.

@@ -224,14 +224,18 @@ extension DocumentWindowController {
     /// File › Revert to Saved (⌘R): go back to the version on disk, after the
     /// same confirmation the leave-edit-mode prompt uses. While editing, the
     /// saved version is loaded into the editor and editing continues; outside
-    /// edit mode the kept draft is dropped. Like Save, only with unsaved
-    /// changes, and only for a document with a file to go back to.
+    /// edit mode the kept draft is dropped. With nothing unsaved there is
+    /// nothing to confirm: the file is simply re-read. Only for a document
+    /// with a file on disk.
     @IBAction func revertDocumentToSaved(_ sender: Any?) {
-        guard EditExitPolicy.isRevertCommandEnabled(hasUnsavedChanges: hasUnsavedEditorChanges,
-                                                    hasFile: currentFileURL != nil),
+        guard EditExitPolicy.isRevertCommandEnabled(hasFile: currentFileURL != nil),
               !isEditorCommitInFlight,
               documentWindow.attachedSheet == nil else {
             NSSound.beep()
+            return
+        }
+        guard EditExitPolicy.revertNeedsConfirmation(hasUnsavedChanges: hasUnsavedEditorChanges) else {
+            revertToSavedVersion()
             return
         }
         confirmRevertingEdits { [weak self] in
