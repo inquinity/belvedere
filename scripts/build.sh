@@ -9,10 +9,12 @@ set -euo pipefail
 # or an ad-hoc signature otherwise so the app still runs on this machine. The
 # result is universal (arm64 and x86_64) and is checked to be.
 #
-# --release additionally packages a signed, notarized DMG into ./dist. `just
-# release` wraps it; the release notes come from docs/release-notes/.
+# --release additionally packages a signed, notarized DMG into ./dist. It is run by
+# `scripts/release.sh build`, from the signed tag `just release` made; the release notes
+# come from docs/release-notes/.
 #
-# Source of truth: Version.xcconfig -> MARKETING_VERSION, CURRENT_PROJECT_VERSION
+# Source of truth: Version.xcconfig -> MARKETING_VERSION, CURRENT_PROJECT_VERSION. A build never edits it:
+# a development build is numbered <release build>.<n> (scripts/build-id) and passes that on the command line.
 
 COLOR_GREEN="\e[32m"
 COLOR_RED="\e[31m"
@@ -43,7 +45,6 @@ DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM:-45GJWJVQN2}"
 SIGNING_IDENTITY="${SIGNING_IDENTITY:-Developer ID Application: Altman Software Design, LLC ($DEVELOPMENT_TEAM)}"
 NOTARY_PROFILE="${NOTARY_PROFILE:-altman-notary}"
 
-update_segment=""
 release_flag=false
 build_stamp=""
 work_dir=""
@@ -55,9 +56,6 @@ usage() {
     printf '\n'
     printf '%b\n' "${COLOR_YELLOW}Options:${COLOR_RESET}"
     printf '%s\n' '  -h, --help              Show this help text.'
-    printf '%s\n' '      --update SEGMENT    Bump the version before building.'
-    printf '%s\n' '                          SEGMENT is major, minor, or revision.'
-    printf '%s\n' '                          Also increments the build number.'
     printf '%s\n' '      --release           Also package a signed, notarized disk'
     printf '%s\n' '                          image into ./dist. Requires the signing'
     printf '%s\n' '                          identity and notary profile below --'
@@ -93,60 +91,15 @@ parse_arguments() {
     while [[ $# -gt 0 ]]; do
         case "$1" in
             -h|--help) usage; exit 0 ;;
-            --update)
-                [[ $# -ge 2 ]] || die "missing value for $1"
-                update_segment="$2"; shift 2 ;;
             --release) release_flag=true; shift ;;
             *) die "unknown option: $1" ;;
         esac
     done
-
-    case "$update_segment" in
-        ""|major|minor|revision) ;;
-        *) die "--update must be major, minor, or revision (got: $update_segment)" ;;
-    esac
 }
 
 read_xcconfig() {
     local key=$1
     awk -F' *= *' -v k="$key" '$1 == k { print $2; exit }' "$VERSION_CONFIG"
-}
-
-write_xcconfig() {
-    local key=$1 value=$2
-    # BSD sed: -i needs an explicit (empty) backup suffix.
-    sed -i '' -E "s|^($key = ).*|\1$value|" "$VERSION_CONFIG"
-}
-
-# Bump one segment of MARKETING_VERSION (major.minor.revision), resetting the
-# segments below it, and move CURRENT_PROJECT_VERSION forward with it -- an
-# --update is a single "cut a new version" operation, not two independent ones.
-bump_version() {
-    local segment=$1
-    local current_version major minor revision
-    current_version="$(read_xcconfig MARKETING_VERSION)"
-    [[ -n "$current_version" ]] || die "could not read MARKETING_VERSION from $VERSION_CONFIG"
-
-    IFS='.' read -r major minor revision <<< "$current_version"
-    [[ -n "$major" && -n "$minor" && -n "$revision" ]] \
-        || die "MARKETING_VERSION is not in major.minor.revision form: $current_version"
-
-    case "$segment" in
-        major) major=$((major + 1)); minor=0; revision=0 ;;
-        minor) minor=$((minor + 1)); revision=0 ;;
-        revision) revision=$((revision + 1)) ;;
-    esac
-
-    local new_version="$major.$minor.$revision"
-    local current_build new_build
-    current_build="$(read_xcconfig CURRENT_PROJECT_VERSION)"
-    [[ -n "$current_build" ]] || die "could not read CURRENT_PROJECT_VERSION from $VERSION_CONFIG"
-    new_build=$((current_build + 1))
-
-    write_xcconfig MARKETING_VERSION "$new_version"
-    write_xcconfig CURRENT_PROJECT_VERSION "$new_build"
-
-    print_colored "$COLOR_BRIGHTYELLOW" "Bumped version: $current_version ($current_build) -> $new_version ($new_build)"
 }
 
 require_command() {
@@ -247,8 +200,8 @@ stamp_build() {
     if [[ "$release_flag" == "true" ]]; then
         stamp="release"
     else
-        stamp="$(git -C "$PROJECT_ROOT" rev-parse --short HEAD 2>/dev/null)" || stamp="unknown"
-        [[ -n "$(git -C "$PROJECT_ROOT" status --porcelain 2>/dev/null)" ]] && stamp="$stamp+"
+        stamp="$("$PROJECT_ROOT/scripts/build-id" --commit)"
+        [[ -n "$stamp" ]] || stamp="unknown"
     fi
     /usr/libexec/PlistBuddy -c "Add :BelvedereBuildStamp string $stamp" \
         "$app_path/Contents/Info.plist" \
@@ -268,7 +221,7 @@ stamp_build() {
 package_dmg() {
     local app_path=$1 version=$2
     local staging_dir="$work_dir/dmg-staging"
-    # No space in the filename: bin/publish-release.sh uploads this verbatim as
+    # No space in the filename: scripts/release.sh uploads this verbatim as
     # the release asset, and the cask URL is cleaner without a %20.
     local dmg_path="$DIST_DIR/$APP_NAME-$version.dmg"
 
@@ -334,13 +287,20 @@ main() {
        Or drop --release for a local, ad-hoc-signed build instead."
     fi
 
-    [[ -n "$update_segment" ]] && bump_version "$update_segment"
-
     local version build
     version="$(read_xcconfig MARKETING_VERSION)"
-    build="$(read_xcconfig CURRENT_PROJECT_VERSION)"
+    if [[ "$release_flag" == "true" ]]; then
+        # A release is built from the signed tag the release commit carries, and from nothing else.
+        [[ -z "$(git -C "$PROJECT_ROOT" status --porcelain)" ]] || die "--release needs a clean working tree"
+        git -C "$PROJECT_ROOT" tag -v "v$version" >/dev/null 2>&1 \
+            && [[ "$(git -C "$PROJECT_ROOT" rev-parse "v${version}^{commit}")" == "$(git -C "$PROJECT_ROOT" rev-parse HEAD)" ]] \
+            || die "--release needs HEAD to be the signed tag v$version: run just release first"
+        build="$("$PROJECT_ROOT/scripts/build-id" --release --number)"
+    else
+        build="$("$PROJECT_ROOT/scripts/build-id" --bump --number)"
+    fi
 
-    print_colored "$COLOR_YELLOW" "Building $APP_NAME $version ($build)"
+    print_colored "$COLOR_YELLOW" "Building $APP_NAME $version build $build"
 
     work_dir="$(mktemp -d)"
     local derived_data="$work_dir/DerivedData"
@@ -363,6 +323,7 @@ main() {
         -derivedDataPath "$derived_data" \
         ARCHS="arm64 x86_64" \
         ONLY_ACTIVE_ARCH=NO \
+        CURRENT_PROJECT_VERSION="$build" \
         CODE_SIGNING_ALLOWED=NO
 
     [[ -d "$built_app" ]] || die "build did not produce $built_app"
@@ -402,9 +363,9 @@ main() {
     print_colored "$COLOR_GREEN" "Done: $output_app"
     # The same text About shows, so a tester can match the two.
     if [[ "$build_stamp" == "release" ]]; then
-        print_colored "$COLOR_GREEN" "Build: Version $version"
+        print_colored "$COLOR_GREEN" "Build: Version $version build $build"
     else
-        print_colored "$COLOR_GREEN" "Build: Version $version (dev $build_stamp)"
+        print_colored "$COLOR_GREEN" "Build: Version $version build $build · $build_stamp"
     fi
 
     [[ "$release_flag" == "true" ]] && package_dmg "$output_app" "$version"

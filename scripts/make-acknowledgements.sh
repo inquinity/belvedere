@@ -217,7 +217,7 @@ if [[ "$mode" == check ]]; then
         print_colored "$COLOR_GREEN" "$OUTPUT_PATH is up to date."
         exit 0
     fi
-    print_colored "$COLOR_RED" "$OUTPUT_PATH is out of date. Run bin/make-acknowledgements.sh."
+    print_colored "$COLOR_RED" "$OUTPUT_PATH is out of date. Run scripts/make-acknowledgements.sh."
     exit 1
 fi
 

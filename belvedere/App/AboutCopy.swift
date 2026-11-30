@@ -23,33 +23,31 @@ enum AboutCopy {
     /// Localizing rather than hardcoding is how the whole rename works.
     static var applicationName: String { L("Markdown Preview") }
 
-    /// Marketing version, plus a marker on anything that is not a release.
-    /// The build number is deliberately not shown: `bin/build.sh` bumps
-    /// CURRENT_PROJECT_VERSION by exactly one whenever MARKETING_VERSION
-    /// changes and never on its own, so it is a bijection with the version
-    /// and carries no information the version does not.
+    /// "2.2.0 build 22" for a release. Anything else is a development build, which shares its version with
+    /// the release it started from, so it shows its own build number (`22.3`, counted by
+    /// `scripts/build-id`) and the commit it was built from: "2.2.1 build 22.3 · 1a2b3c4+".
     ///
-    /// That is true of releases only. Every build from a branch carries the
-    /// version of the release it started from, so `bin/build.sh` stamps the
-    /// commit into `BelvedereBuildStamp`, and `--release` stamps "release".
-    /// A build with no stamp -- one run from Xcode -- still says it is a dev
-    /// build, rather than passing for a release.
+    /// `scripts/build.sh` stamps the commit into `BelvedereBuildStamp` (`--release` stamps "release"), and
+    /// passes the build number as CFBundleVersion. A build with no stamp -- one run from Xcode -- still says
+    /// it is a dev build, rather than passing for a release.
     ///
     /// Bare, with no "Version" prefix: the standard About panel supplies that
     /// word itself, so a prefixed string there renders as "Version Version
-    /// 1.1.0". The in-app pane has no such label and uses `versionSummary`.
+    /// 2.2.0 build 22". The in-app pane has no such label and uses `versionSummary`.
     static var versionNumber: String {
         versionLabel(
             version: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—",
+            build: Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "—",
             stamp: Bundle.main.infoDictionary?["BelvedereBuildStamp"] as? String
         )
     }
 
-    static func versionLabel(version: String, stamp: String?) -> String {
+    static func versionLabel(version: String, build: String, stamp: String?) -> String {
+        let base = "\(version) build \(build)"
         switch stamp {
-        case "release": version
-        case let stamp? where !stamp.isEmpty: "\(version) (dev \(stamp))"
-        default: "\(version) (dev build)"
+        case "release": return base
+        case let stamp? where !stamp.isEmpty: return "\(base) · \(stamp)"
+        default: return "\(base) · dev build"
         }
     }
 
@@ -96,7 +94,7 @@ enum AboutCopy {
 
     static var repositoryLabel: String { "github.com/inquinity/belvedere" }
 
-    /// A short Markdown page, built by `bin/make-acknowledgements.sh`, naming
+    /// A short Markdown page, built by `scripts/make-acknowledgements.sh`, naming
     /// each open-source component and the license it is used under, linked to
     /// that license in the component's repository. The license texts ship
     /// beside it in Resources. It opens in the reader's default Markdown app.

@@ -16,7 +16,7 @@ npm verified its registry signature and its build provenance.
 among them the ELK layout engine under the Eclipse Public License 2.0, and
 code compiled into some of them from other projects (Guava and GWT's runtime
 inside ELK, for example). `Mermaid-THIRD-PARTY-NOTICES.txt` holds their
-license notices. `bin/make-mermaid-notices.py` writes it from the bundle's
+license notices. `scripts/make-mermaid-notices.py` writes it from the bundle's
 source maps, a table of packages known to carry others inside them, and a
 table of such compiled-in code, and stops if a bundled package depends on
 something it neither found nor has a recorded reason to leave out. Run it

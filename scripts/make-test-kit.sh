@@ -103,7 +103,7 @@ main() {
 
     if [[ "$dry_run" == "true" ]]; then
         print_colored "$COLOR_BRIGHTYELLOW" "DRY RUN: would create $kit_dir from:"
-        printf '  %s\n' "${KIT_SOURCES[@]}" bin/test-kit/run-tests.sh bin/test-kit/README.txt
+        printf '  %s\n' "${KIT_SOURCES[@]}" scripts/test-kit/run-tests.sh scripts/test-kit/README.txt
         exit 0
     fi
 
@@ -114,7 +114,7 @@ main() {
         rsync -a --exclude '.build/' --exclude '.DS_Store' --exclude 'results/' \
             "$PROJECT_ROOT/$source_path" "$kit_dir/$(dirname "$source_path")/"
     done
-    cp "$PROJECT_ROOT/bin/test-kit/run-tests.sh" "$PROJECT_ROOT/bin/test-kit/README.txt" "$kit_dir/"
+    cp "$PROJECT_ROOT/scripts/test-kit/run-tests.sh" "$PROJECT_ROOT/scripts/test-kit/README.txt" "$kit_dir/"
     chmod +x "$kit_dir/run-tests.sh"
     write_kit_info "$kit_dir"
     check_symlinks "$kit_dir"

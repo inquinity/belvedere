@@ -5,7 +5,7 @@ under the MIT License in LICENSE beside this file, it contains the
 packages below, as found from its source maps and from what those
 packages are known to carry inside them. Each package's license files
 follow, unmodified, with notices for code compiled into a package from
-another project after them. Written by bin/make-mermaid-notices.py; do
+another project after them. Written by scripts/make-mermaid-notices.py; do
 not edit by hand.
 
   @braintree/sanitize-url 7.1.2 -- MIT
