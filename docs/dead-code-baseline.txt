@@ -1,84 +1,276 @@
-# Dead-code baseline — periphery scan
-#
-# Generated 2026-09-29 against the upstream 0.0.63 merge. Each line here
-# is a known, already-reviewed finding, not something to fix on sight.
-#
-# A new run reporting exactly these lines is clean. A NEW line not in this
-# file is what the check exists to catch — investigate it before merging
-# (see CLAUDE.md, "Trace what new state actually
-# reaches"). A line that DISAPPEARS is welcome; delete it from here.
-#
-# Caveat: this scans only the belvedere Xcode scheme. A declaration used
-# solely by tests/swift-tests (the symlinked SPM test package — see
-# QuickLookFirstResponderPolicy.rationale below) reads as unused here even
-# though it is genuinely load-bearing; check that package before removing
-# anything this flags.
-#
-# Reviewed at the 0.0.62 merge: FileSearchMatcher rank/init(relativePath:)/score and
-# ThemeColorsSetting.isCustomized are used only by tests/swift-tests.
-#
-# Reviewed at the 0.0.63 merge:
-# - ReaderRenderSettings.fingerprint was read only by the reopen-snapshot code
-#   Belvedere removed; the file is upstream's and kept untouched.
-# - EscapingHTMLFormatter's MarkdownTableEdit / TaskCheckboxSource helpers are
-#   dead upstream too, left behind by upstream's read-only reading view.
-#
-#
-# Reviewed at the export rewrite (2026-11-17, upstream GH-476):
-# - DocumentExportSession.printCompletion and the export panel's
-#   printInfoObservers are assigned only to keep the print callback object and
-#   the key-value observations alive while the panel is open.
-# - DocumentExportSession's didRun(_:success:contextInfo:) takes the parameters
-#   AppKit's selector requires; the old export file's copy of it was removed.
-#
-# Reviewed at the third upstream round (2026-11-19):
-# - toggleSourceModeFromBar(_:) and toggleSourceModeFromContextMenu(_:) are
-#   @objc target-action methods; AppKit passes the sender the selector names.
-#
-belvedere-quick-look/QuickLookFirstResponderPolicy.swift:31:16: warning: Unused property 'rationale'
-belvedere/Document/ContentViewController.swift:74:13: warning: Assign-only property 'headingID' is assigned, but never used
-belvedere/Document/DocumentWindowController+EditMode.swift:77:43: warning: Unused parameter 'sender'
-belvedere/Document/DocumentWindowController+FormattingBar.swift:178:50: warning: Unused parameter 'sender'
-belvedere/Document/DocumentWindowController+OpenTargets.swift:169:51: warning: Unused parameter 'sender'
-belvedere/Document/DocumentWindowController+OpenTargets.swift:296:49: warning: Unused parameter 'sender'
-belvedere/Document/DocumentWindowController+OpenTargets.swift:515:48: warning: Unused parameter 'sender'
-belvedere/Document/DocumentWindowController+OpenTargets.swift:576:18: warning: Unused function 'sameApplication(_:_:)'
-belvedere/Document/DocumentWindowController+OpenTargets.swift:580:18: warning: Unused function 'canonicalAppURL(_:)'
-belvedere/Document/DocumentWindowController+Sidebar.swift:102:53: warning: Unused parameter 'sender'
-belvedere/Document/DocumentWindowController+Sidebar.swift:97:55: warning: Unused parameter 'sender'
-belvedere/Document/DocumentWindowController+Toolbar.swift:368:45: warning: Unused parameter 'sender'
-belvedere/Document/DocumentWindowController+Toolbar.swift:546:48: warning: Unused parameter 'sender'
-belvedere/Document/MainSplitViewController.swift:245:10: warning: Unused function 'validateMenuItem(_:)'
-belvedere/Features/Editor/EditorViewController.swift:658:58: warning: Unused parameter 'sender'
-belvedere/Features/FileSearch/FileSearchMatcher.swift:32:9: warning: Unused initializer 'init(relativePath:)'
-belvedere/Features/FileSearch/FileSearchMatcher.swift:47:13: warning: Assign-only property 'score' is assigned, but never used
-belvedere/Features/FileSearch/FileSearchMatcher.swift:86:17: warning: Unused function 'rank(query:candidates:)'
-belvedere/Features/Mermaid/MermaidDiagramPopup.swift:172:41: warning: Unused parameter 'notification'
-belvedere/Features/OpenWith/OpenTargetCatalog.swift:25:10: warning: Unused enum case 'copyAndOpen'
-belvedere/Features/OpenWith/OpenTargetCatalog.swift:260:42: warning: Unused parameter 'editors'
-belvedere/Features/OpenWith/OpenTargetCatalog.swift:262:42: warning: Unused parameter 'llmApps'
-belvedere/Features/Settings/SettingsModel.swift:156:10: warning: Unused function 'setThemeColor(_:slot:scheme:)'
-belvedere/Features/Settings/SettingsModel.swift:165:10: warning: Unused function 'resetThemeColors()'
-belvedere/Features/Sidebar/SidebarViewController.swift:294:37: warning: Unused parameter 'sender'
-belvedere/Features/Sidebar/SidebarViewController.swift:349:9: warning: Assign-only property 'level' is assigned, but never used
-belvedere/Rendering/CodeFenceInfo.swift:21:9: warning: Assign-only property 'metadata' is assigned, but never used
-belvedere/Rendering/CodeHighlighter.swift:164:21: warning: Unused function 'install(source:)'
-belvedere/Rendering/CodeHighlighter.swift:174:21: warning: Assign-only property 'context' is assigned, but never used
-belvedere/Rendering/CodeHighlighter.swift:34:17: warning: Unused function 'useGrammar(source:)'
-belvedere/Rendering/CodeHighlighter.swift:64:17: warning: Unused function 'supports(language:)'
-belvedere/Rendering/DocumentExportSession.swift:32:17: warning: Assign-only property 'printCompletion' is assigned, but never used
-belvedere/Rendering/DocumentExportSession.swift:415:45: warning: Unused parameter 'operation'
-belvedere/Rendering/DocumentExportSession.swift:416:42: warning: Unused parameter 'contextInfo'
-belvedere/Rendering/EscapingHTMLFormatter.swift:705:18: warning: Unused enum 'TaskCheckboxSource'
-belvedere/Rendering/EscapingHTMLFormatter.swift:735:18: warning: Unused enum 'MarkdownTableEdit'
-belvedere/Rendering/EscapingHTMLFormatter.swift:753:17: warning: Unused function 'applying(_:fromLine:throughLine:in:)'
-belvedere/Rendering/EscapingHTMLFormatter.swift:910:25: warning: Unused function 'normalizeAlignments(_:columnCount:)'
-belvedere/Rendering/EscapingHTMLFormatter.swift:918:25: warning: Unused function 'escapedCell(_:)'
-belvedere/Rendering/EscapingHTMLFormatter.swift:949:25: warning: Unused function 'serialize(rows:alignments:)'
-belvedere/Rendering/MarkdownHTML+Footnotes.swift:23:13: warning: Assign-only property 'label' is assigned, but never used
-belvedere/Rendering/MarkdownWebView+PDFExport.swift:291:17: warning: Assign-only property 'printInfoObservers' is assigned, but never used
-belvedere/Rendering/MarkdownWebView+PDFExport.swift:685:43: warning: Unused parameter 'sender'
-belvedere/Rendering/ReaderRenderSettings.swift:26:9: warning: Unused property 'fingerprint'
-belvedere/Theme/ThemeColorsSetting.swift:107:10: warning: Unused function 'hasWindowBackgroundOverride(for:)'
-belvedere/Theme/ThemeColorsSetting.swift:91:9: warning: Unused property 'isCustomized'
-belvedere/Theme/ThemeColorsSetting.swift:99:9: warning: Unused property 'hasWindowBackgroundOverride'
+{
+  "v2" : {
+    "entries" : [
+      {
+        "file" : "belvedere/Features/OpenWith/OpenTargetCatalog.swift",
+        "id" : "param-editors-resolveDefaultOpenAction(editors:defaultEditor:llmApps:defaultLLM:)-s:9belvedere17OpenTargetCatalogO014resolveDefaultB6Action7editors13defaultEditor7llmApps0I3LLMAA0bG9SelectionOSgSayAA0J9CandidateVG_AMSgSayAA12LLMCandidateVGAQSgtFZ",
+        "kind" : "var.parameter",
+        "name" : "editors"
+      },
+      {
+        "file" : "belvedere/Features/OpenWith/OpenTargetCatalog.swift",
+        "id" : "param-llmApps-resolveDefaultOpenAction(editors:defaultEditor:llmApps:defaultLLM:)-s:9belvedere17OpenTargetCatalogO014resolveDefaultB6Action7editors13defaultEditor7llmApps0I3LLMAA0bG9SelectionOSgSayAA0J9CandidateVG_AMSgSayAA12LLMCandidateVGAQSgtFZ",
+        "kind" : "var.parameter",
+        "name" : "llmApps"
+      },
+      {
+        "file" : "belvedere/Rendering/MarkdownHTML+Footnotes.swift",
+        "id" : "s:20belvedere_quick_look12MarkdownHTMLO18FootnoteDefinitionV5labelSSvp",
+        "kind" : "var.instance",
+        "name" : "label"
+      },
+      {
+        "file" : "belvedere/Rendering/CodeFenceInfo.swift",
+        "id" : "s:20belvedere_quick_look13CodeFenceInfoV8metadataSSvp",
+        "kind" : "var.instance",
+        "name" : "metadata"
+      },
+      {
+        "file" : "belvedere/Rendering/CodeHighlighter.swift",
+        "id" : "s:20belvedere_quick_look15CodeHighlighterO10useGrammar6sourceySS_tFZ",
+        "kind" : "function.method.static",
+        "name" : "useGrammar(source:)"
+      },
+      {
+        "file" : "belvedere/Rendering/CodeHighlighter.swift",
+        "id" : "s:20belvedere_quick_look15CodeHighlighterO6Engine33_A91D82EF0C0A1F81CED9C6925706C986LLC7contextSo9JSContextCvp",
+        "kind" : "var.instance",
+        "name" : "context"
+      },
+      {
+        "file" : "belvedere/Rendering/CodeHighlighter.swift",
+        "id" : "s:20belvedere_quick_look15CodeHighlighterO6Engine33_A91D82EF0C0A1F81CED9C6925706C986LLC7install6sourceySS_tFZ",
+        "kind" : "function.method.static",
+        "name" : "install(source:)"
+      },
+      {
+        "file" : "belvedere/Rendering/CodeHighlighter.swift",
+        "id" : "s:20belvedere_quick_look15CodeHighlighterO8supports8languageSbSS_tFZ",
+        "kind" : "function.method.static",
+        "name" : "supports(language:)"
+      },
+      {
+        "file" : "belvedere/Rendering/EscapingHTMLFormatter.swift",
+        "id" : "s:20belvedere_quick_look17MarkdownTableEditO",
+        "kind" : "enum",
+        "name" : "MarkdownTableEdit"
+      },
+      {
+        "file" : "belvedere/Rendering/EscapingHTMLFormatter.swift",
+        "id" : "s:20belvedere_quick_look18TaskCheckboxSourceO",
+        "kind" : "enum",
+        "name" : "TaskCheckboxSource"
+      },
+      {
+        "file" : "belvedere/Rendering/EscapingHTMLFormatter.swift",
+        "id" : "s:20belvedere_quick_look19MarkdownTableSourceO11escapedCell33_7DE4E0CB5EC70AE80CF7C6273CAA5182LLyS2SFZ",
+        "kind" : "function.method.static",
+        "name" : "escapedCell(_:)"
+      },
+      {
+        "file" : "belvedere/Rendering/EscapingHTMLFormatter.swift",
+        "id" : "s:20belvedere_quick_look19MarkdownTableSourceO19normalizeAlignments33_7DE4E0CB5EC70AE80CF7C6273CAA5182LL_11columnCountySayAC9AlignmentAELLOGz_SitFZ",
+        "kind" : "function.method.static",
+        "name" : "normalizeAlignments(_:columnCount:)"
+      },
+      {
+        "file" : "belvedere/Rendering/EscapingHTMLFormatter.swift",
+        "id" : "s:20belvedere_quick_look19MarkdownTableSourceO8applying_8fromLine07throughI02inSSSgAA0dE4EditO_S2iSStFZ",
+        "kind" : "function.method.static",
+        "name" : "applying(_:fromLine:throughLine:in:)"
+      },
+      {
+        "file" : "belvedere/Rendering/EscapingHTMLFormatter.swift",
+        "id" : "s:20belvedere_quick_look19MarkdownTableSourceO9serialize33_7DE4E0CB5EC70AE80CF7C6273CAA5182LL4rows10alignmentsSaySSGSayAHG_SayAC9AlignmentAELLOGtFZ",
+        "kind" : "function.method.static",
+        "name" : "serialize(rows:alignments:)"
+      },
+      {
+        "file" : "belvedere-quick-look/QuickLookFirstResponderPolicy.swift",
+        "id" : "s:20belvedere_quick_look29QuickLookFirstResponderPolicyO9rationaleSSvpZ",
+        "kind" : "var.static",
+        "name" : "rationale"
+      },
+      {
+        "file" : "belvedere/Features/OpenWith/OpenTargetCatalog.swift",
+        "id" : "s:9belvedere10LLMHandoffO11copyAndOpenyA2CmF",
+        "kind" : "enumelement",
+        "name" : "copyAndOpen"
+      },
+      {
+        "file" : "belvedere/Rendering/MarkdownHTML+Footnotes.swift",
+        "id" : "s:9belvedere12MarkdownHTMLO18FootnoteDefinitionV5labelSSvp",
+        "kind" : "var.instance",
+        "name" : "label"
+      },
+      {
+        "file" : "belvedere/Rendering/CodeFenceInfo.swift",
+        "id" : "s:9belvedere13CodeFenceInfoV8metadataSSvp",
+        "kind" : "var.instance",
+        "name" : "metadata"
+      },
+      {
+        "file" : "belvedere/Features/Settings/SettingsModel.swift",
+        "id" : "s:9belvedere13SettingsModelC13setThemeColor_4slot6schemeySo7NSColorC_AA0eF4SlotOAA0eF6SchemeOtF",
+        "kind" : "function.method.instance",
+        "name" : "setThemeColor(_:slot:scheme:)"
+      },
+      {
+        "file" : "belvedere/Features/Settings/SettingsModel.swift",
+        "id" : "s:9belvedere13SettingsModelC16resetThemeColorsyyF",
+        "kind" : "function.method.instance",
+        "name" : "resetThemeColors()"
+      },
+      {
+        "file" : "belvedere/Rendering/CodeHighlighter.swift",
+        "id" : "s:9belvedere15CodeHighlighterO10useGrammar6sourceySS_tFZ",
+        "kind" : "function.method.static",
+        "name" : "useGrammar(source:)"
+      },
+      {
+        "file" : "belvedere/Rendering/CodeHighlighter.swift",
+        "id" : "s:9belvedere15CodeHighlighterO6Engine33_69961DEFDE1AAE651C4878B5E91130DCLLC7contextSo9JSContextCvp",
+        "kind" : "var.instance",
+        "name" : "context"
+      },
+      {
+        "file" : "belvedere/Rendering/CodeHighlighter.swift",
+        "id" : "s:9belvedere15CodeHighlighterO6Engine33_69961DEFDE1AAE651C4878B5E91130DCLLC7install6sourceySS_tFZ",
+        "kind" : "function.method.static",
+        "name" : "install(source:)"
+      },
+      {
+        "file" : "belvedere/Rendering/CodeHighlighter.swift",
+        "id" : "s:9belvedere15CodeHighlighterO8supports8languageSbSS_tFZ",
+        "kind" : "function.method.static",
+        "name" : "supports(language:)"
+      },
+      {
+        "file" : "belvedere/Features/FileSearch/FileSearchMatcher.swift",
+        "id" : "s:9belvedere17FileSearchMatcherO4rank5query10candidatesSaySiGSS_SayAC9CandidateVGtFZ",
+        "kind" : "function.method.static",
+        "name" : "rank(query:candidates:)"
+      },
+      {
+        "file" : "belvedere/Features/FileSearch/FileSearchMatcher.swift",
+        "id" : "s:9belvedere17FileSearchMatcherO5MatchV5scoreSivp",
+        "kind" : "var.instance",
+        "name" : "score"
+      },
+      {
+        "file" : "belvedere/Features/FileSearch/FileSearchMatcher.swift",
+        "id" : "s:9belvedere17FileSearchMatcherO9CandidateV12relativePathAESS_tcfc",
+        "kind" : "function.constructor",
+        "name" : "init(relativePath:)"
+      },
+      {
+        "file" : "belvedere/Rendering/EscapingHTMLFormatter.swift",
+        "id" : "s:9belvedere17MarkdownTableEditO",
+        "kind" : "enum",
+        "name" : "MarkdownTableEdit"
+      },
+      {
+        "file" : "belvedere/Rendering/EscapingHTMLFormatter.swift",
+        "id" : "s:9belvedere18TaskCheckboxSourceO",
+        "kind" : "enum",
+        "name" : "TaskCheckboxSource"
+      },
+      {
+        "file" : "belvedere/Theme/ThemeColorsSetting.swift",
+        "id" : "s:9belvedere18ThemeColorsSettingV12isCustomizedSbvp",
+        "kind" : "var.instance",
+        "name" : "isCustomized"
+      },
+      {
+        "file" : "belvedere/Theme/ThemeColorsSetting.swift",
+        "id" : "s:9belvedere18ThemeColorsSettingV27hasWindowBackgroundOverride3forSbAA0B11ColorSchemeO_tF",
+        "kind" : "function.method.instance",
+        "name" : "hasWindowBackgroundOverride(for:)"
+      },
+      {
+        "file" : "belvedere/Theme/ThemeColorsSetting.swift",
+        "id" : "s:9belvedere18ThemeColorsSettingV27hasWindowBackgroundOverrideSbvp",
+        "kind" : "var.instance",
+        "name" : "hasWindowBackgroundOverride"
+      },
+      {
+        "file" : "belvedere/Rendering/EscapingHTMLFormatter.swift",
+        "id" : "s:9belvedere19MarkdownTableSourceO11escapedCell33_A77526BB18D8637B670AF72BBA118E92LLyS2SFZ",
+        "kind" : "function.method.static",
+        "name" : "escapedCell(_:)"
+      },
+      {
+        "file" : "belvedere/Rendering/EscapingHTMLFormatter.swift",
+        "id" : "s:9belvedere19MarkdownTableSourceO19normalizeAlignments33_A77526BB18D8637B670AF72BBA118E92LL_11columnCountySayAC9AlignmentAELLOGz_SitFZ",
+        "kind" : "function.method.static",
+        "name" : "normalizeAlignments(_:columnCount:)"
+      },
+      {
+        "file" : "belvedere/Rendering/EscapingHTMLFormatter.swift",
+        "id" : "s:9belvedere19MarkdownTableSourceO8applying_8fromLine07throughG02inSSSgAA0bC4EditO_S2iSStFZ",
+        "kind" : "function.method.static",
+        "name" : "applying(_:fromLine:throughLine:in:)"
+      },
+      {
+        "file" : "belvedere/Rendering/EscapingHTMLFormatter.swift",
+        "id" : "s:9belvedere19MarkdownTableSourceO9serialize33_A77526BB18D8637B670AF72BBA118E92LL4rows10alignmentsSaySSGSayAHG_SayAC9AlignmentAELLOGtFZ",
+        "kind" : "function.method.static",
+        "name" : "serialize(rows:alignments:)"
+      },
+      {
+        "file" : "belvedere/Features/Editor/EditorViewController.swift",
+        "id" : "s:9belvedere20EditorViewControllerC10hasChangesSbvp",
+        "kind" : "var.instance",
+        "name" : "hasChanges"
+      },
+      {
+        "file" : "belvedere/Rendering/ReaderRenderSettings.swift",
+        "id" : "s:9belvedere20ReaderRenderSettingsV11fingerprintSSvp",
+        "kind" : "var.instance",
+        "name" : "fingerprint"
+      },
+      {
+        "file" : "belvedere/Document/ContentViewController.swift",
+        "id" : "s:9belvedere21ContentViewControllerC9StickyPin33_4AFDED2F5F0765AF0AA0856E1DED4EAELLV9headingIDSivp",
+        "kind" : "var.instance",
+        "name" : "headingID"
+      },
+      {
+        "file" : "belvedere/Rendering/DocumentExportSession.swift",
+        "id" : "s:9belvedere21DocumentExportSessionC15printCompletion33_9CC2899D7C10B6CABD06855569B621A0LLAA0c5PrintF0AELLCSgvp",
+        "kind" : "var.instance",
+        "name" : "printCompletion"
+      },
+      {
+        "file" : "belvedere/Document/MainSplitViewController.swift",
+        "id" : "s:9belvedere23MainSplitViewControllerC16validateMenuItemySbSo06NSMenuH0CF",
+        "kind" : "function.method.instance",
+        "name" : "validateMenuItem(_:)"
+      },
+      {
+        "file" : "belvedere/Document/DocumentWindowController+OpenTargets.swift",
+        "id" : "s:9belvedere24DocumentWindowControllerC15canonicalAppURL33_C9E6192B3B7DC0A54981A7B696FB08C4LLy10Foundation0G0VAHF",
+        "kind" : "function.method.instance",
+        "name" : "canonicalAppURL(_:)"
+      },
+      {
+        "file" : "belvedere/Document/DocumentWindowController+OpenTargets.swift",
+        "id" : "s:9belvedere24DocumentWindowControllerC15sameApplication33_C9E6192B3B7DC0A54981A7B696FB08C4LLySb10Foundation3URLV_AHtF",
+        "kind" : "function.method.instance",
+        "name" : "sameApplication(_:_:)"
+      },
+      {
+        "file" : "belvedere/Rendering/MarkdownWebView+PDFExport.swift",
+        "id" : "s:9belvedere28PrintSizeAccessoryController33_70FD74FA67B74DA9E0128CC682C7FB2DLLC18printInfoObserversSay10Foundation21NSKeyValueObservationCGvp",
+        "kind" : "var.instance",
+        "name" : "printInfoObservers"
+      },
+      {
+        "file" : "belvedere/Features/Sidebar/SidebarViewController.swift",
+        "id" : "s:9belvedere7TOCNodeC5levelSivp",
+        "kind" : "var.instance",
+        "name" : "level"
+      }
+    ]
+  }
+}

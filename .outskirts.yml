@@ -1,14 +1,13 @@
-# Dead-code scan. Run: periphery scan
-# Compare the result against docs/dead-code-baseline.txt (see CLAUDE.md,
-# "Trace what new state actually reaches") — a
-# finding not already in that file is new and needs a look before it merges.
+# Dead-code scan, run by `just dead-code` (scripts/outskirts.sh) with outskirts.
+# A finding not already in docs/dead-code-baseline.txt is new and needs a look before it merges (see CLAUDE.md,
+# "Trace what new state actually reaches"); docs/dead-code-notes.md says why the baselined ones are accepted.
 
 project: belvedere.xcodeproj
 schemes:
   - belvedere
 
 # AppKit's target-action and menu-validation methods are dispatched by
-# selector, which Periphery's static call graph cannot see, so every
+# selector, which the static call graph cannot see, so every
 # @objc-visible declaration reads as unreferenced without this.
 retain_objc_accessible: true
 
