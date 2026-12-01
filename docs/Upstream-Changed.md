@@ -29,8 +29,8 @@ Upstream PR numbers below refer to `pluk-inc/markdown-preview`.
 
 ## Review mark
 
-Reviewed through upstream: `55a09b0` (2026-11-19)
-Open pull requests last read: 2026-11-19
+Reviewed through upstream: `5020a38` (2026-12-01)
+Open pull requests last read: 2026-12-01
 
 `scripts/check-upstream.sh` and the monthly upstream watch read these two lines; keep their
 wording. Move them forward when a round finishes reviewing: the commit to the newest
@@ -98,6 +98,56 @@ records the old install hash; it is provenance only, because nothing here runs t
 installer.
 
 ---
+
+## Native renderer round — reviewed 2026-12-01, fourth round
+
+**Reviewed through upstream `5020a38`** (2026-12-01, after 0.0.76): 87 commits since
+`55a09b0`, read with the monthly upstream watch report. About 75 of them, some 60,000
+added lines, are one project: an experimental native renderer and editor. One pick was taken.
+
+### Taken with changes
+
+- **Faster inspector counts (GH-712).** Words, lines, headings, links and images are counted in
+  one pass over the bytes, with the same numbers as before. `DocumentCounts.swift` is upstream's
+  file with only its header changed; Belvedere's `InspectorView.swift` takes the `make` hunk and
+  not the `wordCount(of:)` helper, which only served upstream's Share header and does not exist
+  here. Read in full first: every byte read is bounds-guarded, the code does no I/O, and a line
+  with any character that could join a neighbouring space falls back to the old Foundation rules
+  (the allow-list of "stands alone" characters errs toward the slow path; the whitespace list
+  matches Unicode White_Space). The tests compare the new count with the old rules for fixed
+  cases, the sample documents and 20,000 random strings. The selection word count in
+  `InspectorViewController` keeps the old rule, so in odd Unicode cases it can differ from the
+  document count by a word.
+
+### Declined
+
+- **Native renderer** (GH-665 and the commits after it up to GH-750, and open GH-751): an Odin
+  core and Metal view with its own parser, layout, find, links, images, raw HTML, math and editor.
+  It would bypass the sanitizer, content policy, folder containment, click-to-load and link
+  guard, each of which would need rebuilding for it; adds a toolchain, a prebuilt Rust math
+  library, a vendored C parser and a build phase with user-script sandboxing off; and reads
+  files and loads web images (with a 256 MB disk cache of them) outside Belvedere's rules.
+  Revisit when it is no longer experimental, as a project of its own and not a cherry-pick.
+- **Task checkboxes that save (GH-675, GH-677):** reopens the write path that the read-only
+  reading view closed (see GH-470 above).
+- **Images in the native page (GH-739, GH-741, GH-743, GH-744):** web downloads, a disk cache,
+  and a popover that copies a file into the document's folder.
+- **Bundle-id move and its migration (GH-650, GH-652, GH-725):** Belvedere has its own id.
+- **Favorite folders, reopen the last one (GH-664):** declined with GH-646.
+- **French localization (GH-727):** same policy as the other localizations.
+- **Upstream's release commits (GH-668, GH-726)** and its agent guidance (GH-722, `AGENTS.md` is
+  a standing removal).
+
+### Not applicable
+
+- **Share word count (GH-670):** upstream's Share popover header counts the document's words, and
+  the toolbar's repeated checks of the Share button made it slow. Belvedere's Share hands the
+  system picker the source text and counts nothing.
+- **Command-line installer links to the app (GH-709):** the installer is deliberately dead code.
+
+### Open upstream pull requests, read 2026-12-01
+
+Decline if merged: Mermaid flowcharts drawn by the native renderer (GH-751).
 
 ## Features for 2.2 — cherry-picked 2026-11-19, third round
 
