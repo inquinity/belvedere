@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+#
+# Print how a build identifies itself, in the one pattern every project uses:
+#   release build   0.5.1 build 70
+#   dev build       0.5.1 build 72 · 1a2b3c4+      (+ means uncommitted changes)
+# The build number is an odometer: one integer that every build adds one to and that never goes back. It has no
+# connection to the version. The reading is the higher of two numbers: CURRENT_PROJECT_VERSION in
+# Version.xcconfig (the number the last release was given) and this clone's own count, kept in the git common
+# directory so every worktree of one clone shares it, it is never tracked, and `just clean` does not reset it.
+# A fresh clone starts from the committed number, so it never reads lower than a release. Two clones count
+# separately; the commit shown beside a dev build tells them apart, and a release's number is committed, so
+# releases stay in order.
+#
+# Usage: scripts/build-id [--release] [--bump] [--number | --commit] [--help]
+#   --release  a release build: the committed number, no commit shown; never counts
+#   --bump     count this build first, adding one to the odometer (each build the justfile starts does this)
+#   --number   print only the build number: an integer (CFBundleVersion)
+#   --commit   print only the commit, with + if there are uncommitted changes
+
+# The full colour palette is declared in every script by convention; not every script uses every colour.
+# shellcheck disable=SC2034
+set -euo pipefail
+
+# Define color codes for terminal output
+COLOR_GREEN="\e[32m"         # Used for success messages and instructions
+COLOR_RED="\e[31m"           # Used for error messages and warnings
+COLOR_YELLOW="\e[33m"        # Used for help text, lists, and informational content
+COLOR_MAGENTA="\e[35m"       # Available for general use
+COLOR_CYAN="\e[36m"          # Available for general use
+COLOR_BLUE="\e[34m"          # Available for general use; does not show on screen well
+COLOR_BRIGHTYELLOW="\e[93m"  # Used for highlighting important actions and status
+COLOR_RESET="\e[0m"          # Used to reset color formatting
+
+# Messages go to standard error: standard output carries only the id, which callers capture.
+print_colored() {
+    local color=$1
+    local message=$2
+    printf "%b%s%b\n" "$color" "$message" "$COLOR_RESET" >&2
+}
+
+repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+release=false
+bump=false
+form="full"
+
+usage() {
+    print_colored "$COLOR_YELLOW" "Usage: scripts/build-id [--release] [--bump] [--number | --commit] [--help]"
+    print_colored "$COLOR_YELLOW" "Prints \"<version> build <n>\" for a release, \"<version> build <n> · <commit>[+]\" for a dev build."
+}
+
+die() {
+    print_colored "$COLOR_RED" "build-id: $1"
+    exit 1
+}
+
+while (($# > 0)); do
+    case "$1" in
+        --release) release=true; shift ;;
+        --bump) bump=true; shift ;;
+        --number) form="number"; shift ;;
+        --commit) form="commit"; shift ;;
+        -h|--help) usage; exit 0 ;;
+        *) usage; die "unknown option: $1" ;;
+    esac
+done
+[[ "$release" == false || "$bump" == false ]] || die "--bump counts a build; a release build takes its number from the release commit"
+
+version="$("${repository_root}/scripts/ver")"
+committed_build="$("${repository_root}/scripts/build-num")"
+[[ "$committed_build" =~ ^[0-9]+$ ]] || die "CURRENT_PROJECT_VERSION is not a whole number: ${committed_build}"
+
+# The commit and whether tracked files have uncommitted changes; empty outside a git repository.
+commit_label() {
+    local short
+    short="$(git -C "$repository_root" rev-parse --short=7 HEAD 2>/dev/null)" || return 0
+    if [[ -n "$(git -C "$repository_root" status --porcelain --untracked-files=no 2>/dev/null)" ]]; then
+        short="${short}+"
+    fi
+    printf '%s' "$short"
+}
+
+# Where this clone's count lives: shared by every worktree, never tracked.
+odometer_directory="$(git -C "$repository_root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null \
+    || printf '%s' "${repository_root}/build.noindex")"
+odometer_file="${odometer_directory}/build-odometer"
+lock_directory="${odometer_file}.lock"
+lock_held=false
+
+# The current reading: this clone's count, or the committed number when that is higher (or there is no count).
+read_odometer() {
+    local counted=0
+    if [[ -f "$odometer_file" ]]; then
+        read -r counted <"$odometer_file" || true
+    fi
+    [[ "$counted" =~ ^[0-9]+$ ]] || counted=0
+    if ((10#$counted > 10#$committed_build)); then
+        printf '%s' "$((10#$counted))"
+    else
+        printf '%s' "$((10#$committed_build))"
+    fi
+}
+
+# Drop the lock if this process holds it; runs on every way out, so a killed build does not leave it behind.
+drop_lock() {
+    if [[ "$lock_held" == true ]]; then
+        rmdir "$lock_directory" 2>/dev/null || true
+        lock_held=false
+    fi
+}
+trap drop_lock EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# One count at a time: two builds started together must not both read n and write n + 1. mkdir is atomic.
+count_one_build() {
+    local attempts=0 next_reading
+    mkdir -p "$odometer_directory"
+    until mkdir "$lock_directory" 2>/dev/null; do
+        attempts=$((attempts + 1))
+        ((attempts <= 100)) || die "${lock_directory} has been held for 10 seconds; remove it if no build is running"
+        sleep 0.1
+    done
+    lock_held=true
+    next_reading=$(( $(read_odometer) + 1 ))
+    printf '%s\n' "$next_reading" >"${odometer_file}.tmp"
+    mv "${odometer_file}.tmp" "$odometer_file"
+    drop_lock
+}
+
+if [[ "$bump" == true ]]; then
+    count_one_build
+fi
+
+if [[ "$release" == true ]]; then
+    build_number="$committed_build"
+else
+    build_number="$(read_odometer)"
+fi
+
+case "$form" in
+    number) printf '%s\n' "$build_number" ;;
+    commit) printf '%s\n' "$(commit_label)" ;;
+    full)
+        id="${version} build ${build_number}"
+        if [[ "$release" == false ]]; then
+            commit="$(commit_label)"
+            [[ -z "$commit" ]] || id="${id} · ${commit}"
+        fi
+        printf '%s\n' "$id"
+        ;;
+esac
+# conventions-sha256: c13817e5268ff1de246d1e87972c105831c21b2e814cae407593a126681daa90

@@ -32,7 +32,7 @@ Upstream PR numbers below refer to `pluk-inc/markdown-preview`.
 Reviewed through upstream: `55a09b0` (2026-11-19)
 Open pull requests last read: 2026-11-19
 
-`bin/check-upstream.sh` and the monthly upstream watch read these two lines; keep their
+`scripts/check-upstream.sh` and the monthly upstream watch read these two lines; keep their
 wording. Move them forward when a round finishes reviewing: the commit to the newest
 upstream commit read (taken, declined or found not to apply), the date to the day the
 open pull requests were read. A pick taken out of order, ahead of the commits before

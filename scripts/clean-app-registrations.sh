@@ -4,7 +4,7 @@ set -euo pipefail
 # Find the Belvedere builds macOS still knows about and clear the stray ones.
 #
 # Every build leaves an app that Launch Services registers and Spotlight
-# indexes, and bin/build.sh builds into a temporary folder that is deleted
+# indexes, and scripts/build.sh builds into a temporary folder that is deleted
 # afterwards without being unregistered. The result is the same app listed
 # several times in Open With, Launchpad and Spotlight, and Quick Look
 # extensions that compete for the same files.

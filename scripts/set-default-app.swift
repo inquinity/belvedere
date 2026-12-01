@@ -1,6 +1,6 @@
 // Make an app the default for every document type it declares as its own (rank Owner or Default).
 //
-//   swift bin/set-default-app.swift /Applications/Belvedere.app
+//   swift scripts/set-default-app.swift /Applications/Belvedere.app
 //
 // Reads CFBundleDocumentTypes from the app's Info.plist and asks macOS, through
 // NSWorkspace, to make the app the default for each content type it lists. macOS

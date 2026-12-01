@@ -35,7 +35,7 @@ pnpm-lock.yaml at the mermaid@VERSION tag has it, also checked against the
 lockfile's SHA-512. Nothing from a package is run.
 
 Network: registry.npmjs.org and raw.githubusercontent.com.
-Run from the repository root:  uv run --script bin/make-mermaid-notices.py 12.3.0
+Run from the repository root:  uv run --script scripts/make-mermaid-notices.py 12.3.0
 """
 from __future__ import annotations
 
@@ -354,7 +354,7 @@ def main() -> int:
         "packages below, as found from its source maps and from what those",
         "packages are known to carry inside them. Each package's license files",
         "follow, unmodified, with notices for code compiled into a package from",
-        "another project after them. Written by bin/make-mermaid-notices.py; do",
+        "another project after them. Written by scripts/make-mermaid-notices.py; do",
         "not edit by hand.",
         "",
     ]

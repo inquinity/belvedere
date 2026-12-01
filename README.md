@@ -172,8 +172,7 @@ Requires [`just`](https://github.com/casey/just) (`brew install just`). `just --
 ```
 belvedere/              Main app target (AppKit, WKWebView)
 belvedere-quick-look/   Quick Look extension (.appex)
-bin/                    Build & release scripts (build.sh, publish-release.sh, …)
-scripts/                Tooling inherited from Markdown Preview
+scripts/                Build & release scripts (build.sh, release.sh, …) beside tooling inherited from Markdown Preview
 Version.xcconfig        Marketing & build version (single source of truth)
 ```
 

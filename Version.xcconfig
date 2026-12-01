@@ -1,7 +1,11 @@
-// Centralized version configuration for all targets.
-// Bump these values to release a new version.
+// The single source of the version and build number (docs/RELEASING.md); `just version` prints them.
+// MARKETING_VERSION is the target: the version the next release will have. `just publish record` starts the next
+// revision after a release, and `just bump <minor|major>` raises it above the latest release.
+// CURRENT_PROJECT_VERSION is the build number of the last release. The build number is an odometer: every build
+// adds one, it never goes down, and it has no tie to the version. `just release` commits the next reading here;
+// development builds count outside this file (scripts/build-id).
 
 #include? "Secrets.xcconfig"
 
-MARKETING_VERSION = 2.2.0
+MARKETING_VERSION = 2.2.1
 CURRENT_PROJECT_VERSION = 22

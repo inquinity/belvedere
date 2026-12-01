@@ -27,7 +27,7 @@ Read these before acting on anything they cover:
 | Team | `45GJWJVQN2` |
 | Minimum macOS / architectures | 26.0 / universal (arm64 and x86_64); no `#available(macOS 26)` fallbacks, and never Rosetta |
 | Updates | none; distributed as a Homebrew cask, `inquinity/tap/belvedere` |
-| Version | `Version.xcconfig`, bumped by `bin/build.sh --update` (the fork's own line, independent of upstream's `0.0.x`) |
+| Version | `Version.xcconfig` holds the target version and the release build number (the fork's own line, independent of upstream's `0.0.x`); see `docs/RELEASING.md` |
 
 **Naming.** Paths and identifiers are lower-case (`belvedere`, `belvedere-quick-look`,
 `belvedere://`, `belvedere.*` settings keys). The capitalised `Belvedere` is for names a person
@@ -38,16 +38,18 @@ reads: the app, About, menus, release notes.
 Fork tasks run through `just` (`brew install just`; `just --list`).
 
 ```bash
-just build                       # local build into build.noindex/, signed and notarized if credentials exist
-just release <major|minor|revision>   # bump, build DMG, compose notes, commit, tag, dry-run publish
-just publish --go                # publish the release at HEAD; a dry run without --go
+just build                       # local build into build.noindex/, stamped 2.2.1 build 23 · <commit>
+just test                        # the Swift package tests (tests/swift-tests)
+just lint                        # shellcheck the fork's scripts; shared files current
+just dead-code                   # outskirts scan; new findings fail (baseline: docs/dead-code-baseline.txt)
+just release                     # compose notes, bump the build number, release commit, signed tag
+just publish <stage> [--go]      # check, build, notarize, verify; push, draft, publish, cask need --go
 xcodebuild -project belvedere.xcodeproj -scheme belvedere -configuration Debug build
-(cd tests/swift-tests && swift test --disable-automatic-resolution)
-periphery scan                   # compare with docs/dead-code-baseline.txt
 ```
 
-Fork-authored scripts live in `bin/`; `scripts/` holds only upstream's tooling, so a sync never
-touches `bin/`. **Never build, notarize or publish a release without an explicit go-ahead.** A
+Fork-authored scripts live in `scripts/` beside upstream's tooling (`bench/`, `bundle-*.py`,
+`check-*.py`, `editor-bundle/`, `fix-ql-handler.sh`), which a sync may change: never reuse one of
+those names, and a name that clashes with a new upstream file shows up as a cherry-pick conflict. **Never build, notarize or publish a release without an explicit go-ahead.** A
 build a person will test must be handed over with its About-box build string and app path.
 
 ## How this project works
@@ -138,8 +140,8 @@ Commit messages follow the global Conventional Commits rules, with these excepti
 
 - Merges into `main` keep `Fork: …` / `Sync: …`; `git log --merges --grep='^Fork:'` is the record
   of what this fork changes.
-- Release commits are exactly `Release <v> build <n>`; `bin/publish-release.sh` refuses anything
-  else.
+- Release commits are exactly `Release <v> build <n>`; `scripts/release.sh` refuses anything else.
+  Tags from `v2.2.1` on are signed (`git tag -s`); the history before that is not rewritten.
 - Commits on `contrib/*` branches, in the contribution clone, follow upstream's style: a plain
   imperative subject, no type prefix. They are squashed into upstream under the PR title.
 
@@ -170,19 +172,21 @@ field can be read and only re-stored, which looks like load-bearing code and sat
 checker. A `containmentRoot` field was once added to `ExportSource` by analogy with the live
 render, and nothing ever used it; only a reviewer tracing every use found it.
 
-**Run `periphery scan` and compare with `docs/dead-code-baseline.txt`** (config in
-`.periphery.yml`). A finding already in the baseline is known and reviewed; a **new** one is what
-the check is for, so investigate it like a failing test. Delete a baseline line when its finding
-goes away. Its limits:
+**Run `just dead-code`** (outskirts; config in `.outskirts.yml`). A finding already in
+`docs/dead-code-baseline.txt` is known and reviewed; a **new** one is what the check is for, so
+investigate it like a failing test. The baseline is written by the tool (`scripts/outskirts.sh
+--write-baseline`, `--prune-baseline`), never by hand; why a finding is accepted goes in
+`docs/dead-code-notes.md`, dated. On a sync round that baselines something that is not obviously a
+false positive, add a note there. Its limits:
 
 - It finds declarations nothing references, not fields that are read and then only re-stored. The
-  trace above is the real check; Periphery is the net under it.
+  trace above is the real check; outskirts is the net under it.
 - It scans only the `belvedere` scheme. A declaration used only by `tests/swift-tests` (the
   symlinked SPM package) reads as unused. Check that package before deleting anything.
 - `@objc` target-action dispatch is invisible to it; a new `@objc`-only finding is more likely a
   false positive than a true one. Read before deleting.
-- Its repository is archived. If `periphery scan` starts failing outright rather than reporting
-  findings, replace the tool.
+- It is a fork of Periphery (Periphery's own repository is archived). If `just dead-code` starts
+  failing outright rather than reporting findings, see `ERRORS.md`.
 
 ## The contribution clone needs its own .git/info/exclude entries
 
@@ -198,3 +202,5 @@ does not survive a fresh one, so add it there before any `contrib/*` work, along
 ```bash
 printf 'build/\nbuild.noindex/\ndist/\n' >> .git/info/exclude
 ```
+
+@docs/RELEASING.md

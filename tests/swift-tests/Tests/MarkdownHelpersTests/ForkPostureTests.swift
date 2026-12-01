@@ -453,7 +453,7 @@ final class ForkPostureTests: XCTestCase {
 
     /// The About box's Acknowledgements link opens `Acknowledgements.md`: each
     /// component and the license it is used under, linked to that license,
-    /// written by `bin/make-acknowledgements.sh`. The license texts themselves
+    /// written by `scripts/make-acknowledgements.sh`. The license texts themselves
     /// are the notices above, which ship in the app on their own.
     ///
     /// Its `--check` fails if any notice that ships is not acknowledged, if a
@@ -463,7 +463,7 @@ final class ForkPostureTests: XCTestCase {
     func testAcknowledgementsAccountForEveryNotice() throws {
         let check = Process()
         check.executableURL = URL(fileURLWithPath: "/bin/bash")
-        check.arguments = [url("bin/make-acknowledgements.sh").path, "--check"]
+        check.arguments = [url("scripts/make-acknowledgements.sh").path, "--check"]
         let output = Pipe()
         check.standardOutput = output
         check.standardError = output
@@ -472,7 +472,7 @@ final class ForkPostureTests: XCTestCase {
             decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self
         )
         check.waitUntilExit()
-        XCTAssertEqual(check.terminationStatus, 0, "bin/make-acknowledgements.sh --check: \(report)")
+        XCTAssertEqual(check.terminationStatus, 0, "scripts/make-acknowledgements.sh --check: \(report)")
 
         XCTAssertTrue(
             try text(at: "belvedere/App/AboutCopy.swift")

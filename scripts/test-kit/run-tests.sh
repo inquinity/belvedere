@@ -4,8 +4,8 @@ set -euo pipefail
 # Run Belvedere's Swift tests from a test kit and write a summary that is safe
 # to paste into GitHub: no home directory, user name or computer name.
 #
-# This lives in bin/test-kit/ and is copied to the root of a kit by
-# bin/make-test-kit.sh; it expects tests/swift-tests next to it.
+# This lives in scripts/test-kit/ and is copied to the root of a kit by
+# scripts/make-test-kit.sh; it expects tests/swift-tests next to it.
 #
 # By default it runs only the three editor suites whose table tests fail on
 # the development Mac, so a run on another macOS version is quick and answers
@@ -88,7 +88,7 @@ describe_kit() {
     if [[ -f "$KIT_ROOT/KIT-INFO.txt" ]]; then
         cat "$KIT_ROOT/KIT-INFO.txt"
     else
-        printf 'No KIT-INFO.txt: not a kit made by bin/make-test-kit.sh.\n'
+        printf 'No KIT-INFO.txt: not a kit made by scripts/make-test-kit.sh.\n'
     fi
 }
 
