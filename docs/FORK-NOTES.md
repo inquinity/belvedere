@@ -236,7 +236,7 @@ ROADMAP.md. The mapping from older IDs follows the table.
 | **F1** | Pick a final product name and icon | ✅ done — **Belvedere**, with the bundle identifier changed to match. Icon is Split Signal / Geometric B (concept 2). See below. |
 | **F2** | Click-to-load for deferred content | ✅ **local case done** — out-of-boundary images render as a placeholder with Load, verified end to end in the running app. Remote images are labelled but not loadable; see below. Not part of the containment PR (#337); offered upstream as its own PR once that is completed — see the Upstream contribution track. |
 | **F3** | Homebrew tap ([`inquinity/homebrew-tap`](https://github.com/inquinity/homebrew-tap)) | ✅ done — **public**, not private: discoverability, not authentication, is the intended limit on who installs it. `brew install --cask inquinity/tap/belvedere`. DMGs are GitHub Releases on [`inquinity/belvedere`](https://github.com/inquinity/belvedere/releases), so no token is needed. 1.1.0 through 1.2.4 were first released on the tap repo itself, while the source was still private; moved and backfilled 2026-09-28 once it was public — see `docs/RELEASE-AUTOMATION.md`, decision 6. First published version: 1.1.0. |
-| **F4** | Dev builds say so in About | `scripts/build.sh` stamps `BelvedereBuildStamp` into the built Info.plist (`release` under `--release`, else the short commit, `+` for a dirty tree) and About shows `Version 1.3.1 (dev <commit>)`. A build run from Xcode, which skips `scripts/build.sh`, shows `(dev build)`. See the note on the build number under About. |
+| **F4** | Dev builds say so in About | `scripts/build.sh` stamps `BelvedereBuildStamp` into the built Info.plist (`release` under `--release`, else the short commit, `+` for a dirty tree) and About shows `Version 2.2.1 build 23 · <commit>[+]` (a release shows `Version 2.2.0 build 22`). A build run from Xcode, which skips `scripts/build.sh`, shows the plist's build number and `· dev build`. See the note on the build number under About. |
 | **F5** | Show a link's destination on hover, like a browser's status bar | ✅ **done on `feat/2.0.0`, checked on screen 2026-10-05** (the bar read `http://sublimetext.com/` over the sample's link and went away when the pointer left). A native bar at the window's bottom-left (`LinkStatusBar`) names where the link under the pointer goes, from its resolved `href` and never the link text: a web link in full with its host kept whole and the middle of a long path cut, user-info shown so `https://paypal.com@evil.test/` reads as that, an internationalised host in punycode (WebKit's `href` already is), `mailto:` as such, a relative link as the file it resolves to, a link inside the document as `#section`. Control and bidirectional characters are replaced. The page only reports the hovered address through the host bridge (`linkHover`); the bar is drawn by the window, so document content cannot style or spoof it. Not in Quick Look (the case is compiled out there); not in the editor. Tests: `LinkDestinationLabelTests`. **Not covered by a test:** the bar itself and the hover reporting, which need the running app. Not security-weakening; could be offered upstream as its own PR. |
 | **F6** | An ⓘ callout for *Highlight outline section under the pointer* | ✅ **done on `feat/2.0.0`, checked on screen 2026-10-05.** *Highlight outline section under the pointer* is now a `LabeledContent` row like *Single new lines*, with the subtitle *Which section the outline marks as you read.* and an ⓘ popover, accessibility label *About outline highlighting*. **The draft text in the earlier note was wrong, and the shipped text is not it:** the draft said the outline goes back to following the scroll when the pointer leaves, but the code keeps the last pointed-at section until the pointer moves over the document again (`ContentViewController.evaluateActiveHeading` prefers `pointerHeadingID` whenever it is set). The popover says that. Whether it should go back to following the scroll is a separate question and was not changed. |
 | **F7** | ⌘R to reload the open file from disk | **Done for 2.3 (needs a hand test):** Revert to Saved (⌘R) discards unsaved changes after a confirmation, and with nothing unsaved re-reads the file from disk without asking. In edit mode the editor's own text decides whether anything is unsaved, since the tracking flag can lag a keystroke. See below. |
@@ -976,19 +976,16 @@ behavioural claim now also lives in Swift source. `ForkPostureTests`
 deleted, and `testTelemetryReportersRemainStubs` fails if the posture behind it
 goes away, so the two cannot silently diverge.
 
-The build number is deliberately not shown. `scripts/build.sh` bumps
-`CURRENT_PROJECT_VERSION` by exactly one whenever `MARKETING_VERSION` changes
-and never on its own, so across every release it is a bijection with the version
-— `1.0.0`→1 through `1.1.0`→8 — and told the reader nothing the version did not.
-`CFBundleVersion` stays in the plist, since macOS wants it.
+The build number is shown, as `Version 2.2.0 build 22`. It is an odometer (`docs/RELEASING.md`): a whole number
+that every build adds one to and that never goes down, with no tie to the version. `scripts/build.sh` passes it to
+Xcode as `CURRENT_PROJECT_VERSION`, so it is also the plist's `CFBundleVersion`. A release takes its number from
+the release commit (`Version.xcconfig`); any other build takes the next reading from `scripts/build-id`.
 
-That holds for releases only: a build from a branch carries the version of the
-release it started from, so About could not say which build you were running.
-`scripts/build.sh` therefore writes `BelvedereBuildStamp` into the built bundle's
-Info.plist (never the source tree): `release` under `--release`, otherwise the
-short commit, with `+` for a dirty tree. `AboutCopy.versionLabel` shows nothing
-extra for `release`, `(dev <commit>)` for any other stamp, and `(dev build)` when
-there is none — a build run from Xcode, which does not go through `scripts/build.sh`.
+A build from a branch carries the version of the release it started from, so the version alone could not say which
+build you were running. `scripts/build.sh` therefore also writes `BelvedereBuildStamp` into the built bundle's
+Info.plist (never the source tree): `release` under `--release`, otherwise the short commit, with `+` for a dirty
+tree. `AboutCopy.versionLabel` shows nothing extra for `release`, `· <commit>` for any other stamp, and
+`· dev build` when there is none, as in a build run from Xcode, which does not go through `scripts/build.sh`.
 
 ## The Mermaid HUD regression (shipped in 1.0.4 and 1.0.5)
 

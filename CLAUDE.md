@@ -38,7 +38,7 @@ reads: the app, About, menus, release notes.
 Fork tasks run through `just` (`brew install just`; `just --list`).
 
 ```bash
-just build                       # local build into build.noindex/, stamped 2.2.1 build 22.3 · <commit>
+just build                       # local build into build.noindex/, stamped 2.2.1 build 23 · <commit>
 just test                        # the Swift package tests (tests/swift-tests)
 just lint                        # shellcheck the fork's scripts; shared files current
 just dead-code                   # outskirts scan; new findings fail (baseline: docs/dead-code-baseline.txt)

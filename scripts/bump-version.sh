@@ -6,9 +6,10 @@
 #                         second `minor` changes nothing, and `major` then gives 2.0.0. The target only goes
 #                         up, so `revision` after `minor` leaves 1.3.0 alone. The release procedure uses
 #                         `revision` as its last stage to start the next version.
-#   build                 add one to CURRENT_PROJECT_VERSION, the release build number, and print the new
-#                         number alone on standard output (the message goes to standard error). `just release`
-#                         does this once per release; it never resets.
+#   build                 count one build on the odometer (scripts/build-id --bump), write the reading to
+#                         CURRENT_PROJECT_VERSION and print it alone on standard output (the message goes to
+#                         standard error). `just release` does this once per release, so a release always
+#                         gets a fresh number; the number never goes down and has no tie to the version.
 #
 # Usage: scripts/bump-version.sh <major|minor|revision|build> [--help]
 
@@ -79,7 +80,9 @@ current_build="$("${PROJECT_ROOT}/scripts/build-num")"
 [[ "$current_build" =~ ^[0-9]+$ ]] || die "CURRENT_PROJECT_VERSION is not a number: ${current_build}"
 
 if [[ "$segment" == "build" ]]; then
-    new_build=$((current_build + 1))
+    # The odometer's next reading, counted like any other build: never lower than a past release or dev build.
+    new_build="$("${PROJECT_ROOT}/scripts/build-id" --bump --number)"
+    [[ "$new_build" =~ ^[0-9]+$ ]] || die "build-id gave no build number: ${new_build}"
     sed -i '' -E "s/^CURRENT_PROJECT_VERSION = .*/CURRENT_PROJECT_VERSION = ${new_build}/" "$VERSION_CONFIG"
     print_colored "$COLOR_GREEN" "Build ${current_build} -> ${new_build} (${current_version})."
     printf '%s\n' "$new_build"
@@ -101,4 +104,4 @@ if version_is_higher "$candidate" "$current_version"; then
 else
     print_colored "$COLOR_YELLOW" "Target stays ${current_version}: it is already at least ${candidate} (latest release ${latest_release})."
 fi
-# conventions-sha256: 944fe0c0d5811f1c6c545d918c75918bf79663a08a02c04b38fa4979db227e3e
+# conventions-sha256: 100cc3021eedd5b6726f6dcc24885f84db448bee43fd9def4acf369d522c9af2

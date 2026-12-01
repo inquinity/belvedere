@@ -19,7 +19,7 @@ the script. Where a decision below names the old script or `--draft`, read the m
 # 2. If the scope grew, raise the target version (the file always holds the next release):
 just bump minor            # or major
 
-# 3. Cut the release: composes the notes, bumps the build number, commits "Release <v> build <n>",
+# 3. Cut the release: composes the notes, takes the next build number, commits "Release <v> build <n>",
 #    makes the signed tag v<v>, then runs the check stage. Builds and pushes nothing.
 just release
 

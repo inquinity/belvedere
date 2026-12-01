@@ -14,7 +14,7 @@ set -euo pipefail
 # come from docs/release-notes/.
 #
 # Source of truth: Version.xcconfig -> MARKETING_VERSION, CURRENT_PROJECT_VERSION. A build never edits it:
-# a development build is numbered <release build>.<n> (scripts/build-id) and passes that on the command line.
+# every build adds one to the build-number odometer (scripts/build-id) and passes the reading on the command line.
 
 COLOR_GREEN="\e[32m"
 COLOR_RED="\e[31m"

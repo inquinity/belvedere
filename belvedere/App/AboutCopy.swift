@@ -23,9 +23,9 @@ enum AboutCopy {
     /// Localizing rather than hardcoding is how the whole rename works.
     static var applicationName: String { L("Markdown Preview") }
 
-    /// "2.2.0 build 22" for a release. Anything else is a development build, which shares its version with
-    /// the release it started from, so it shows its own build number (`22.3`, counted by
-    /// `scripts/build-id`) and the commit it was built from: "2.2.1 build 22.3 · 1a2b3c4+".
+    /// "2.2.0 build 22" for a release. Anything else is a development build: it shows its own build number
+    /// (the odometer `scripts/build-id` keeps, a whole number) and the commit it was built from:
+    /// "2.2.1 build 23 · 1a2b3c4+".
     ///
     /// `scripts/build.sh` stamps the commit into `BelvedereBuildStamp` (`--release` stamps "release"), and
     /// passes the build number as CFBundleVersion. A build with no stamp -- one run from Xcode -- still says

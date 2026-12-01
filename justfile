@@ -17,7 +17,7 @@ name := "Belvedere"
 default:
     @just --list
 
-# Local dev build into build.noindex/, stamped <release build>.<n> and the commit; signed and notarized if credentials exist.
+# Local dev build into build.noindex/, counted on the build-number odometer and stamped with the commit; signed and notarized if credentials exist.
 build *args:
     scripts/build.sh {{ args }}
 
@@ -52,7 +52,7 @@ notes:
 bump segment:
     scripts/bump-version.sh {{ segment }}
 
-# Prepare a release: new build number, composed notes, commit "Release <v> build <n>", signed tag. Builds and pushes nothing.
+# Prepare a release: the odometer's next build number, composed notes, commit "Release <v> build <n>", signed tag. Builds and pushes nothing.
 release: _require-clean _require-notes
     #!/usr/bin/env bash
     set -euo pipefail
