@@ -57,7 +57,8 @@ build a person will test must be handed over with its About-box build string and
 - **Remotes and branches.** `origin` is `inquinity/belvedere`, `upstream` is `pluk-inc/markdown-preview`
   (read-only; never pushed to). Take upstream changes by **cherry-picking** them onto a `sync/` branch,
   not by merging `upstream/main` (since 2026-11-12; see `docs/Upstream-Changed.md`). **Never rebase `main`**; it is
-  published. Work on `feat/*`, `fix/*` and `chore/*` branches and merge with a `Fork: …` message.
+  published. Work on `feat/*`, `fix/*` and `chore/*` branches and merge with `--no-ff` and a Conventional
+  Commits subject (see *Writing for other people*).
 - **This repository has no `contrib/*` branches and no fork remote.** Work for upstream is prepared in
   a separate clone of [`inquinity/markdown-preview`](https://github.com/inquinity/markdown-preview),
   the GitHub fork kept for that purpose (`origin` there, `upstream` is pluk-inc). In that clone an
@@ -75,8 +76,9 @@ build a person will test must be handed over with its About-box build string and
   hunks to `Version.xcconfig` and `README.md` (ours; update README by hand if the change warrants
   it). Never bring in
   the files listed under *Standing removals* there, including `AGENTS.md` and `CHANGELOG.md`.
-  Reword each pick's message to this repository's style, keep the upstream author, and point at
-  the upstream PR as `pluk-inc/markdown-preview GH-<n>`.
+  Reword each pick's message to this repository's style (its real type, with the `(upstream)` scope:
+  `fix(upstream): …`), keep the upstream author, and point at the upstream PR as
+  `pluk-inc/markdown-preview GH-<n>`.
   Also check the vendored `swift-concurrency` skill against its own source (see
   *Other upstreams* in `docs/Upstream-Changed.md`) and read the diff before importing it.
 - **Deliberately dead code**: the orphaned CLI installer and the stubbed telemetry reporters stay.
@@ -140,8 +142,12 @@ security caveat, the exact repro condition, the reason a tradeoff went the way i
 
 Commit messages follow the global Conventional Commits rules, with these exceptions:
 
-- Merges into `main` keep `Fork: …` / `Sync: …`; `git log --merges --grep='^Fork:'` is the record
-  of what this fork changes.
+- Merges into `main` use the type of the change, like any commit: `feat: …`, `fix: …`, `chore: …`,
+  `docs: …`. Work that comes from or is solely about upstream (a sync merge, an upstream pick,
+  `docs/Upstream-Changed.md`) takes the scope `(upstream)`: `chore(upstream): sync through <commit>`,
+  `fix(upstream): …`. `git log --merges --invert-grep --grep='(upstream)'` lists what this fork
+  changed. Until 2026-12-09 merges were prefixed `Fork:` / `Sync:`; those stay (history is not
+  rewritten), so `git log --merges --grep='^Fork:'` still lists the older ones.
 - Release commits are exactly `Release <v> build <n>`; `scripts/release.sh` refuses anything else.
   Tags from `v2.2.1` on are signed (`git tag -s`); the history before that is not rewritten.
 - Commits on `contrib/*` branches, in the contribution clone, follow upstream's style: a plain
