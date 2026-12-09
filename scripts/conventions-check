@@ -32,7 +32,7 @@ print_colored() {
 repository_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 marker_label="conventions-sha256"
 # Every file the tap syncs into a project (the tap's own tests keep this list equal to its manifest).
-synced_files="docs/RELEASING.md scripts/ver scripts/build-num scripts/build-id scripts/bump-version.sh scripts/compose-release-notes.sh scripts/conventions-check"
+synced_files="docs/RELEASING.md scripts/ver scripts/build-num scripts/build-id scripts/bump-version.sh scripts/compose-release-notes.sh scripts/conventions-check scripts/local-secret"
 tap_directory="${CONVENTIONS_TAP:-}"
 problems=0
 
@@ -88,4 +88,4 @@ if ((problems > 0)); then
     exit 1
 fi
 print_colored "$COLOR_GREEN" "conventions are intact"
-# conventions-sha256: 964bf03b6590c44e29689b10e82bb5a56fd6d5fc759bfee7842678659ec7401a
+# conventions-sha256: f4f66c08d37502108002a9fb1706c81d8f50050390f6b729ec94c6cccf79ec73
