@@ -95,8 +95,10 @@ build a person will test must be handed over with its About-box build string and
 - `belvedere.entitlements` and `belvedere-quick-look.entitlements` hold narrowly scoped sandbox
   exceptions (including the read-only filesystem exception; see the trusted-folders item in the
   roadmap). Do not broaden or tidy them without reading the inline comments.
-- Secrets live in `Secrets.xcconfig` (gitignored; copy `Secrets.xcconfig.example`). Never put a
-  real token in a tracked file, `Info.plist` or a commit.
+- Secrets live in `Secrets.xcconfig` (gitignored; copy `Secrets.xcconfig.example`) or in the
+  environment, and are read through `scripts/local-secret`. The signing identity and the notary
+  profile have no default in any tracked file. Never put a real token in a tracked file,
+  `Info.plist` or a commit.
 
 ## Documentation that describes behaviour is part of the behaviour
 

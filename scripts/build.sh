@@ -42,8 +42,11 @@ APPEX_NAME="belvedere-quick-look"
 APP_ENTITLEMENTS="$PROJECT_ROOT/belvedere/belvedere.entitlements"
 APPEX_ENTITLEMENTS="$PROJECT_ROOT/belvedere-quick-look/belvedere-quick-look.entitlements"
 DEVELOPMENT_TEAM="${DEVELOPMENT_TEAM:-45GJWJVQN2}"
-SIGNING_IDENTITY="${SIGNING_IDENTITY:-Developer ID Application: Altman Software Design, LLC ($DEVELOPMENT_TEAM)}"
-NOTARY_PROFILE="${NOTARY_PROFILE:-altman-notary}"
+# The signing identity and the notary profile have no default here: a default would publish the profile's name
+# in a public repository. resolve_credentials fills them from the environment or the git-ignored Secrets.xcconfig
+# through scripts/local-secret. Either may stay empty; a plain build then signs ad hoc, and --release stops.
+SIGNING_IDENTITY=""
+NOTARY_PROFILE=""
 
 release_flag=false
 build_stamp=""
@@ -64,16 +67,18 @@ usage() {
     printf '\n'
     printf '%b\n' "${COLOR_YELLOW}Notarization:${COLOR_RESET}"
     printf '%s\n' '  Signs with the Developer ID identity and notarizes if both'
-    printf '%s\n' '  that identity and the notary profile are already in the'
-    printf '%s\n' '  keychain. Otherwise prints "Skipping notarization" and'
-    printf '%s\n' '  ad-hoc signs, which only runs on this machine.'
+    printf '%s\n' '  that identity and the notary profile are set and work.'
+    printf '%s\n' '  Otherwise prints "Skipping notarization" and ad-hoc signs,'
+    printf '%s\n' '  which only runs on this machine.'
     printf '\n'
     printf '%b\n' "${COLOR_YELLOW}Environment:${COLOR_RESET}"
     printf '%s\n' '  OUTPUT_DIR        Where the .app lands. Default: ./build'
     printf '%s\n' '  DIST_DIR          Where --release puts the .dmg. Default: ./dist'
     printf '%s\n' '  DMG_EXTRA_FILES   Colon-separated files or folders to put in the .dmg beside the app.'
-    printf '%s\n' '  SIGNING_IDENTITY  Developer ID Application identity.'
-    printf '%s\n' '  NOTARY_PROFILE    notarytool keychain profile. Default: altman-notary'
+    printf '%s\n' '  SIGNING_IDENTITY  Developer ID Application identity. Default: the keychain'"'"'s only one.'
+    printf '%s\n' '  NOTARY_PROFILE    notarytool keychain profile. No default.'
+    printf '%s\n' '  Either can instead be set in the git-ignored Secrets.xcconfig (copy'
+    printf '%s\n' '  Secrets.xcconfig.example). The environment wins. See docs/RELEASING.md.'
 }
 
 die() {
@@ -106,11 +111,29 @@ require_command() {
     command -v "$1" >/dev/null 2>&1 || die "$1 is required but was not found"
 }
 
+# Reads the signing identity and the notary profile through scripts/local-secret. A setting that is not found
+# leaves its variable empty and says nothing here; --release asks again and reports what is missing.
+resolve_credentials() {
+    local secret_tool="$PROJECT_ROOT/scripts/local-secret"
+    SIGNING_IDENTITY="$("$secret_tool" --signing-identity 2>/dev/null || true)"
+    NOTARY_PROFILE="$("$secret_tool" NOTARY_PROFILE 2>/dev/null || true)"
+}
+
+# Whether the keychain lists $1 as a code-signing identity. The list is captured first: piping it into
+# `grep -q` under pipefail can fail the pipeline when grep stops reading early.
+keychain_has_identity() {
+    local identities
+    identities="$(security find-identity -v -p codesigning 2>/dev/null || true)"
+    grep -qF "$1" <<<"$identities"
+}
+
 # True if a real Developer ID signature can be produced and notarized without
 # any extra setup here -- both the identity and a working notary profile are
 # already in the keychain.
 can_notarize() {
-    security find-identity -v -p codesigning 2>/dev/null | grep -qF "$SIGNING_IDENTITY" \
+    # An empty string matches every line of grep -F, so an unset identity must be refused here.
+    [[ -n "$SIGNING_IDENTITY" && -n "$NOTARY_PROFILE" ]] || return 1
+    keychain_has_identity "$SIGNING_IDENTITY" \
         && xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1
 }
 
@@ -121,7 +144,7 @@ can_notarize() {
 require_universal() {
     local bundle=$1 file archs checked=0
     while IFS= read -r -d '' file; do
-        file "$file" | grep -q "Mach-O" || continue
+        grep -q "Mach-O" <<<"$(file "$file")" || continue
         archs="$(lipo -archs "$file" 2>/dev/null)" || die "cannot read the architectures of $file"
         for want in arm64 x86_64; do
             [[ " $archs " == *" $want "* ]] || die "$file lacks the $want slice (has: $archs)"
@@ -277,9 +300,15 @@ main() {
     [[ "$DEVELOPMENT_TEAM" =~ ^[A-Z0-9]{10}$ ]] \
         || die "DEVELOPMENT_TEAM must be a 10-character team ID, got '$DEVELOPMENT_TEAM'"
 
+    resolve_credentials
     if [[ "$release_flag" == "true" ]]; then
         require_command diskutil
-        security find-identity -v -p codesigning 2>/dev/null | grep -qF "$SIGNING_IDENTITY" \
+        # A release has no ad-hoc fallback, so say which setting is missing (local-secret names it, never a value).
+        "$PROJECT_ROOT/scripts/local-secret" --signing-identity >/dev/null \
+            || die "--release needs a signing identity. Drop --release for a local, ad-hoc-signed build instead."
+        "$PROJECT_ROOT/scripts/local-secret" NOTARY_PROFILE >/dev/null \
+            || die "--release needs a notary profile. Drop --release for a local, ad-hoc-signed build instead."
+        keychain_has_identity "$SIGNING_IDENTITY" \
             || die "signing identity not found in the keychain: $SIGNING_IDENTITY"
         xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1 \
             || die "notary profile '$NOTARY_PROFILE' is missing or cannot authenticate.

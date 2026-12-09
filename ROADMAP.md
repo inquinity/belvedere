@@ -19,7 +19,7 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 
 **2.2.0 shipped 2026-11-19** (tag `v2.2.0`, build 22): the export rewrite (F29), the third upstream round (H16) and Edit as plain text (F13).
 
-**Next (2.3.0, target version set 2026-12-09):** F30 (a file opens in one window only), F14 (drop a folder on a window), F19 (Quick Look status), the unreleased half of F7 (⌘R re-reads an unchanged file), the compiler-warnings cleanup (H20) and the notary-profile cleanup (H19). F19 and F7 are on `main` and need hand tests on a 2.3 build; F19 has an open sandbox question to settle first. S7 was dropped from the plan on 2026-11-19: trusted folders and bookmarks are not wanted, and the `/` read-only entitlement stays.
+**Next (2.3.0, target version set 2026-12-09):** F30 (a file opens in one window only), F14 (drop a folder on a window), F19 (Quick Look status), the unreleased half of F7 (⌘R re-reads an unchanged file), the compiler-warnings cleanup (H20) F19 and F7 are on `main` and need hand tests on a 2.3 build; F19 has an open sandbox question to settle first. S7 was dropped from the plan on 2026-11-19: trusted folders and bookmarks are not wanted, and the `/` read-only entitlement stays.
 
 **Then (2.4):** F15, search inside the files of the opened folder.
 
@@ -34,7 +34,6 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 | **F19** | Quick Look repair setting | On `main`, unreleased: status plus guidance. Belvedere reads the extension's state and offers System Settings and copyable repair commands, never running them itself. Needs a hand test of whether the sandbox lets it read the state. | 2.3 |
 | **F7** | ⌘R reload from disk | The confirm-and-discard half is released (hand-tested in 2.2.0). Unreleased, on `main`: ⌘R on a file with no local changes re-reads it from disk without asking. Needs a hand test on a 2.3 build. | 2.3 |
 | **H20** | Compiler warnings to zero | `just build` prints 24 distinct warnings. Fix them, or record why one stays (policy: *Cleanup before release* in `docs/RELEASING.md`). | 2.3 |
-| **H19** | Keep the notary profile name out of the public repo | `scripts/build.sh` hard-codes defaults for the signing identity and the `notarytool` keychain profile, so the profile name is public. Read both from the environment or the git-ignored `Secrets.xcconfig`, as the shared conventions say, with no default, and fall back to the keychain's only "Developer ID Application" identity. Say which setting is missing without printing values. Desktop Name Manager's and sidebar-icons' `scripts/release.sh` do this. | 2.3 |
 | **F15** | Search the text of files across the opened folder | Planned for 2.4 (decided 2026-12-09), on ⇧⌘F, beside Go to File on ⇧⌘O. | 2.4 |
 | **S7** | Trusted folders and bookmarks | Trust a folder, take a security-scoped bookmark, and drop the `/` read-only entitlement. Not planned (decided 2026-11-19). | — |
 | **F12** | Reword the “Continue” button on leaving edit mode | Idea: the word does not say the changes stay unsaved. | — |
@@ -157,6 +156,7 @@ Newest release first.
 
 | ID | Item | Outcome |
 |---|---|---|
+| **H19** | Keep the notary profile name out of the public repo | Done 2026-12-09. `scripts/build.sh` no longer defaults the signing identity or the notary profile. Both are read through the shared `scripts/local-secret`: the environment, then the git-ignored `Secrets.xcconfig` (copy `Secrets.xcconfig.example`), then, for the identity only, the keychain's single Developer ID identity. `--release` stops and names the missing setting. (First listed as H8; see *ID mapping* in FORK-NOTES.) |
 | **H21** | Cleanup before release is policy | Done 2026-12-09, in the shared conventions (*Cleanup before release* in `docs/RELEASING.md`): warnings, dead code, docs checked against the tree and stray builds are cleaned up before a release, or the reason they stay is written down. |
 | **H18** | Sign release tags | Done 2026-11-30. `just release` makes a signed tag (`git tag -s`) and `scripts/release.sh` refuses a tag that fails `git tag -v`. Tags before v2.2.1 stay unsigned. (First listed as H7; see *ID mapping* in FORK-NOTES.) |
 | **H4** | Delete six old Belvedere releases on the tap repo | Done; found done on 2026-12-09. The tap has no releases and no tags, and its cask downloads from `inquinity/belvedere`. |
