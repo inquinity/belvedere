@@ -72,7 +72,7 @@ sudo lsof -i -a -p $(pgrep -f "Belvedere") -r 2
 ```
 upstream/main          remote-tracking only; never a local branch we edit
 main         (origin)  our product line: upstream's work + our own
-feat/<topic>           short-lived; merged with --no-ff and a "Fork: …" message, then deleted
+feat/<topic>           short-lived; merged with --no-ff and a Conventional Commits subject, then deleted
 fix/<topic>            the same, for a fix
 chore/<topic>          the same, for housekeeping
 ```
@@ -130,15 +130,18 @@ git config rerere.autoupdate true
 
 ### Merge commit convention
 
-Two kinds of merge land on `main`. Prefix them so the audit trail stays readable:
+A merge into `main` uses the type of the change, and anything from or solely about upstream takes the
+scope `(upstream)`:
 
 ```
-Fork: remove Sentry and PostHog telemetry
-Sync: upstream/main @ a1b2c3d
+feat: open a file in one window only
+fix: show a table with trailing spaces as an editable table
+chore(upstream): sync through a1b2c3d
 ```
 
-`git log --merges --grep='^Fork:'` is then a complete changelog of everything we have
-done to the base project.
+`git log --merges --invert-grep --grep='(upstream)'` is then a changelog of everything we have
+done to the base project. Until 2026-12-09 merges were prefixed `Fork:` or `Sync:` instead, which hid
+the type; those merges stay as they are, and `git log --merges --grep='^Fork:'` lists them.
 
 ### Reviewing what this fork changes
 

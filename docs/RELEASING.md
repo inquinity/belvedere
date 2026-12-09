@@ -246,9 +246,9 @@ The rules are the same everywhere; these are the places a project's stage list o
 - **belvedere** keeps its scripts in `scripts/` beside upstream's tooling (`bench/`, `bundle-*.py`, `editor-bundle/`, ...)
   because it syncs from upstream by cherry-picking; our file names must not reuse upstream's, and a clash shows up
   as a conflict. Its `build` stage runs `scripts/build.sh --release`, which also notarizes and staples the app and the
-  DMG, so `notarize` only checks the tickets. Its merge commits keep their `Fork:` / `Sync:` prefixes instead of Conventional Commits types: `Sync:` marks a merge that takes upstream's work, `Fork:` one that lands the fork's own (decided 2026-11-30; the prefix is what lets a reader of the history tell the two apart). Its stray builds are cleared with `scripts/clean-app-registrations.sh` (a dry run unless `--apply`).
+  DMG, so `notarize` only checks the tickets. Its merge commits use the type of the change like any other commit, and work that comes from or is solely about upstream (a sync merge, an upstream pick) carries the scope `(upstream)`, as in `chore(upstream): sync through <commit>` (decided 2026-12-09; it replaced the `Fork:` / `Sync:` prefixes of 2026-11-30, which hid the type, and the merges made under them stay as they are). Its stray builds are cleared with `scripts/clean-app-registrations.sh` (a dry run unless `--apply`).
 - **sidebar-icons** is an Xcode project: dev builds pass `CURRENT_PROJECT_VERSION` and `SI_BUILD_COMMIT` on the
   command line, so `Version.xcconfig` is never edited by a build.
   Its releases are GitHub pre-releases until 1.0.0, so it is on the tap's pre-release allowlist and its cask
   has the `livecheck` block described above. dnm, yatu and belvedere publish full releases and are not.
-<!-- conventions-sha256: b3e160a9c711a67b1b17b90f8c3e44bccb865861772d605b10c970d5ac9020c3 -->
+<!-- conventions-sha256: 711e01f41985552ef4d17aa686d803eb5a7e23327c49d831a9cb2ad2cd518826 -->
