@@ -35,6 +35,7 @@ import { c, cpp, java, kotlin, objectiveC, csharp } from "@codemirror/legacy-mod
 import { sql } from "@codemirror/legacy-modes/mode/sql"
 import { toml } from "@codemirror/legacy-modes/mode/toml"
 import { mathSyntax } from "./math.js"
+import { trailingWhitespaceTable } from "./table-syntax.js"
 import { stexMath } from "@codemirror/legacy-modes/mode/stex"
 import { hclLanguage } from "codemirror-lang-hcl"
 
@@ -3560,7 +3561,7 @@ window.MDEditor = {
             content: markdown({
               base: markdownLanguage,
               codeLanguages,
-              extensions: [obsidianHighlight, mathSyntax],
+              extensions: [obsidianHighlight, mathSyntax, trailingWhitespaceTable],
             }),
           }),
           // Selection bookkeeping that commands read in both editing styles.

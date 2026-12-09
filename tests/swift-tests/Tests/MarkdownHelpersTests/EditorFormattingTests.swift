@@ -86,6 +86,62 @@ final class EditorFormattingTests: XCTestCase {
         XCTAssertEqual(current as? String, source)
     }
 
+    /// A GFM table whose lines end in two spaces (a habit from hard line
+    /// breaks) is a table to the reader, so it must be one in the editor too:
+    /// shown as the editable grid, not as raw `| a | b |` text. Lezer's table
+    /// grammar rejects a delimiter row with trailing whitespace, which the
+    /// editor bundle works around. Covers trailing spaces and a tab, with and
+    /// without a paragraph directly above the table.
+    func testTableWithTrailingWhitespaceIsAnEditableTable() async throws {
+        let script = try TestVendor.script("belvedere/Vendor/CodeMirror/mdedit.min.js")
+        for (label, source) in [
+            ("spaces", "Before\n\n| A | B |  \n| --- | --- |  \n| 1 | 2 |  \n\nAfter"),
+            ("delimiter only", "Before\n\n| A | B |\n| --- | --- |  \n| 1 | 2 |\n\nAfter"),
+            ("tab", "Before\n\n| A | B |\t\n| --- | --- |\t\n| 1 | 2 |\t\n\nAfter"),
+            ("after a paragraph line", "Before\n| A | B |  \n| --- | --- |  \n| 1 | 2 |  \n\nAfter"),
+        ] {
+            let editor = WebViewLayoutHarness(
+                html: EditorHTML.render(markdown: source, editorJavaScript: script),
+                width: 650, isEditor: true, height: 400)
+            defer { editor.close() }
+            _ = try await editor.layout(texts: [], imageCount: 0)
+            let result = try await editor.webView.evaluateJavaScript("""
+                (() => {
+                    const cells = [...document.querySelectorAll('[data-table-row]')]
+                        .map(cell => cell.textContent);
+                    return {cells, source: window.__mdEditor.getMarkdown()};
+                })()
+                """) as? [String: Any]
+            XCTAssertEqual(result?["cells"] as? [String], ["A", "B", "1", "2"], label)
+            // Showing the grid must not touch the document.
+            XCTAssertEqual(result?["source"] as? String, source, label)
+        }
+    }
+
+    /// Editing such a table rewrites it in the editor's normal form, so the
+    /// trailing spaces go and the rest of the document stays as it was. An
+    /// untouched table is never rewritten (see the test above).
+    func testEditingATableWithTrailingSpacesRewritesItNormalised() async throws {
+        let script = try TestVendor.script("belvedere/Vendor/CodeMirror/mdedit.min.js")
+        let source = "Before\n\n| A | B |  \n| --- | --- |  \n| 1 | 2 |  \n\nAfter"
+        let editor = WebViewLayoutHarness(
+            html: EditorHTML.render(markdown: source, editorJavaScript: script),
+            width: 650, isEditor: true, height: 400)
+        defer { editor.close() }
+        _ = try await editor.layout(texts: [], imageCount: 0)
+        let edited = try await editor.webView.evaluateJavaScript("""
+            (() => {
+                const cell = document.querySelector('[data-table-row="1"][data-table-column="1"]');
+                cell.focus();
+                cell.textContent = 'X';
+                cell.blur();
+                return window.__mdEditor.getMarkdown();
+            })()
+            """)
+        XCTAssertEqual(edited as? String,
+                       "Before\n\n| A   | B   |\n| --- | --- |\n| 1   | X   |\n\nAfter")
+    }
+
     func testFormattingMissingTableCellsDoesNotTargetBodySelection() async throws {
         let script = try TestVendor.script("belvedere/Vendor/CodeMirror/mdedit.min.js")
         for command in ["bold", "keyboard", "link"] {
