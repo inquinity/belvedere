@@ -235,10 +235,6 @@ what to expect.
 
 The rules are the same everywhere; these are the places a project's stage list or layout differs.
 
-- **dnm** and **sidebar-icons** still resolve the credentials in their own `scripts/release.sh`, with `DNM_` and
-  `SIDEBARICONS_` prefixes on the environment names, and move to `scripts/local-secret` when next touched.
-  **yatu** still defaults its notary profile in `scripts/package.sh` and `scripts/notarize.sh`, which the
-  rule above forbids; it moves with them.
 - **dnm** has a `reinstall` stage after `cask` (it puts the cask back on this Mac) and a gate record per
   release in `specs/005-packaging-and-release/releases/`, which `record` appends to.
 - **yatu** builds with `scripts/build.sh`, and its `notarize` stage runs `scripts/notarize.sh` and then
@@ -251,4 +247,4 @@ The rules are the same everywhere; these are the places a project's stage list o
   command line, so `Version.xcconfig` is never edited by a build.
   Its releases are GitHub pre-releases until 1.0.0, so it is on the tap's pre-release allowlist and its cask
   has the `livecheck` block described above. dnm, yatu and belvedere publish full releases and are not.
-<!-- conventions-sha256: 711e01f41985552ef4d17aa686d803eb5a7e23327c49d831a9cb2ad2cd518826 -->
+<!-- conventions-sha256: 23982752f60934184f8486a630ce11f52daed505478bcf11d34057d3aa1b574d -->
