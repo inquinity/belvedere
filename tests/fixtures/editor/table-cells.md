@@ -72,6 +72,20 @@ Paragraph above the table, which must stay as it is.
 > made are still there. Nothing outside the table changed.
 > **FAIL IF:** any cell loses text, or the table collapses into plain lines.
 
+## 7. A table whose lines end in spaces
+
+> **EXPECT:** after pressing **⌘E**, the table below shows as an editable grid, like the
+> others, and right-clicking a cell gives the table's Row and Column menu. Its source lines
+> each end in two spaces, so the grid appearing is the whole test.
+> Edit one cell and click away: the table is tidied and the trailing spaces are gone.
+> **FAIL IF:** the table shows as plain `| a | b |` lines, or right-click gives the ordinary
+> text menu.
+
+| Year | Low | High |  
+| ---- | --- | ---- |  
+| 1900 | -10 | 25   |  
+| 1910 | -15 | 30   |  
+
 ## Not covered here
 
 - Adding or removing rows and columns, and the table toolbar's other buttons.

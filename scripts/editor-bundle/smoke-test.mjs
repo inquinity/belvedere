@@ -362,6 +362,23 @@ for (const [label, source] of [
   listEditor.destroy()
 }
 
+// A table whose lines end in whitespace is a table in reading mode, so it must
+// show as the editable grid here too, without the document changing.
+for (const [label, tableSource] of [
+  ["two trailing spaces", "| A | B |  \n| --- | --- |  \n| 1 | 2 |  \n"],
+  ["a trailing tab on the delimiter row", "| A | B |\n| --- | --- |\t\n| 1 | 2 |\n"],
+  ["text directly above", "Text\n| A | B |  \n| --- | --- |  \n| 1 | 2 |  \n"],
+]) {
+  const tableHost = dom.window.document.createElement("div")
+  dom.window.document.body.appendChild(tableHost)
+  const tableEditor = dom.window.MDEditor.create(tableHost, tableSource, {})
+  check(`a table with ${label} is the editable grid`,
+    tableHost.querySelectorAll("[data-table-row]").length === 4)
+  check(`a table with ${label} leaves the source unchanged`,
+    tableEditor.getMarkdown() === tableSource)
+  tableEditor.destroy()
+}
+
 const largeHost = dom.window.document.createElement("div")
 dom.window.document.body.appendChild(largeHost)
 const largeDoc = [
