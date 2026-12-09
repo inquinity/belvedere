@@ -10,6 +10,9 @@ import WebKit
 /// Presents table operations with a real AppKit context menu. The web views
 /// only identify the clicked cell and apply the selected command; menu
 /// rendering, submenus, keyboard navigation, and accessibility stay native.
+/// Explicitly main-actor: the app target isolates everything to the main actor by default, but the Quick Look
+/// target compiles this file without that default, and `present(in:)` touches AppKit views.
+@MainActor
 final class TableContextMenuPresenter: NSObject {
     struct Context {
         let canInsertRowAbove: Bool

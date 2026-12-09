@@ -44,9 +44,7 @@ struct GeneralSettingsView: View {
                         InfoPopoverButton(accessibilityLabel: L("About single new lines")) {
                             VStack(alignment: .leading, spacing: 8) {
                                 ForEach(SingleNewLineStyle.allCases, id: \.self) { style in
-                                    Text(style.title).bold()
-                                        + Text(": ")
-                                        + Text(style.explanation)
+                                    Text("\(Text(style.title).bold()): \(style.explanation)")
                                 }
                                 Text(L("Either way, a blank line starts a new paragraph, and two trailing spaces or a backslash at the end of a line force a break. Applies to the reading view and Quick Look."))
                             }
@@ -74,9 +72,7 @@ struct GeneralSettingsView: View {
                         InfoPopoverButton(accessibilityLabel: L("About Markdown flavors")) {
                             VStack(alignment: .leading, spacing: 8) {
                                 ForEach(MarkdownFlavor.allCases, id: \.self) { flavor in
-                                    Text(flavor.title).bold()
-                                        + Text(": ")
-                                        + Text(flavor.explanation)
+                                    Text("\(Text(flavor.title).bold()): \(flavor.explanation)")
                                 }
                                 Text(L("A callout is a quotation that starts with a tag such as > [!NOTE]. Choose GitHub to see a file as GitHub will show it. Applies to open documents, the editor's next session and Quick Look."))
                             }
@@ -94,12 +90,8 @@ struct GeneralSettingsView: View {
 
                         InfoPopoverButton(accessibilityLabel: L("About outline highlighting")) {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(L("Off")).bold()
-                                    + Text(": ")
-                                    + Text(L("the outline highlights the section you have scrolled to."))
-                                Text(L("On")).bold()
-                                    + Text(": ")
-                                    + Text(L("it highlights the section under the mouse pointer as you move over the document. It keeps that section when the pointer is somewhere else, and changes again when the pointer moves back over the document."))
+                                Text("\(Text(L("Off")).bold()): \(L("the outline highlights the section you have scrolled to."))")
+                                Text("\(Text(L("On")).bold()): \(L("it highlights the section under the mouse pointer as you move over the document. It keeps that section when the pointer is somewhere else, and changes again when the pointer moves back over the document."))")
                             }
                         }
                     }

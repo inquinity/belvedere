@@ -65,8 +65,11 @@ final class LinkStatusBar: NSVisualEffectView {
                 context.duration = 0.1
                 animator().alphaValue = 0
             }, completionHandler: { [weak self] in
-                guard let self, self.alphaValue == 0 else { return }
-                self.isHidden = true
+                // AppKit calls this on the main thread, but the parameter is not declared main-actor.
+                MainActor.assumeIsolated {
+                    guard let self, self.alphaValue == 0 else { return }
+                    self.isHidden = true
+                }
             })
             return
         }
