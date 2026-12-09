@@ -48,7 +48,7 @@ makes stale.
 
 ## Key decisions
 
-### 1. A separate `scripts/publish-release.sh`, not a `build.sh` flag
+### 1. A separate publishing script, not a `build.sh` flag (then `scripts/publish-release.sh`, now `scripts/release.sh`)
 
 `build.sh`'s scope is "build locally". Publishing is a different concern and has to be
 independently re-runnable when step 6 succeeds but step 7 fails. `build.sh --release`
@@ -95,7 +95,7 @@ per-version files in `docs/release-notes/` are the record. `gh --generate-notes`
   own `#123`. (Until 1.3.0 the notes also had a "Based on Markdown Preview x.y.z"
   line, a "Changes on top of" section from `ON-TOP-OF-UPSTREAM.md`, and a generated
   list of upstream commits; all three were dropped by that test.)
-- `just release <seg>` runs **`scripts/compose-release-notes.sh`**, which writes
+- `just release` runs **`scripts/compose-release-notes.sh`**, which writes
   **`docs/release-notes/<v>.md`** as `# Belvedere <v>` and *New in this release* from
   `UNRELEASED.md`, and the release commit resets `UNRELEASED.md` to the stub.
 - HTML comments are dropped, which is where maintainer instructions
@@ -158,22 +158,18 @@ notes from `docs/release-notes/` — identical to the tap's, except that 1.2.0's
 version bump. `scripts/publish-release.sh` refuses to run if the cask's `url` does not point here,
 so a release can never go up in one place while `brew` fetches from another.
 
-**Cleanup due on or after 2026-10-28:** the six tap copies were left in place so that
-nothing mid-flight (a stale `brew` cache, an old link) breaks during the switch. Once a
-release has gone out from here, delete them — this cannot be undone, so check first
-that the cask resolves here (`brew fetch --cask --force belvedere`):
+**Cleanup done:** the six tap copies were left in place so that nothing mid-flight (a stale
+`brew` cache, an old link) broke during the switch. They are gone. On 2026-12-09 the tap had no
+releases and no tags, and its cask downloaded from `inquinity/belvedere` (v2.2.0). Deleting them
+needed `--cleanup-tag`, because those tags existed only on the tap and pointed at the tap's own
+commits, not at Belvedere source. Never pass `--cleanup-tag` for a release on this repository —
+see Rollback.
 
-```sh
-for v in 1.1.0 1.2.0 1.2.1 1.2.2 1.2.3 1.2.4; do
-    gh release delete "v$v" --repo inquinity/homebrew-tap --cleanup-tag --yes
-done
-```
+## The old `scripts/publish-release.sh` — preconditions and steps (historical)
 
-`--cleanup-tag` is right *there*: those tags exist only on the tap, and point at the
-tap's own commits, not at Belvedere source. Never pass it for a release on this
-repository — see Rollback.
-
-## `scripts/publish-release.sh` — preconditions and steps
+Kept as the record of the 2026-10 design. The script no longer exists: its checks and steps are now the
+stages of `scripts/release.sh` (see the table in `docs/RELEASING.md`), run one at a time with
+`just publish <stage>`.
 
 ```
 preconditions (fail fast):
@@ -215,15 +211,15 @@ forward with `<v+1>`** over unpublishing.
 ## Out of scope
 
 - CI-based notarization (needs secret provisioning the fork avoids).
-- The second cask — `scripts/publish-release.sh` is Belvedere-specific. Parameterize the
+- The second cask — `scripts/release.sh` is Belvedere-specific. Parameterize the
   cask token, bundle id, and source repo when the second app lands.
 
 ## Status of the decisions above
 
 Decisions 1–5 settled (2026-09-09) and shipped in `scripts/publish-release.sh` +
-`scripts/build.sh`: separate `scripts/publish-release.sh`; it validates a human release commit
+`scripts/build.sh`, which `scripts/release.sh` replaced on 2026-11-30: a separate publishing script; it validates a human release commit
 rather than making one; `package_dmg` emits `Belvedere-<v>.dmg`; release notes are a
 required per-version file accumulated in `UNRELEASED.md`, kept in this repo; default
 run is a dry run needing `--go`. Exercised with `--go` for 1.2.0 through 1.2.4.
-Decision 6 — releases on `inquinity/belvedere` — settled and applied 2026-09-28; its
-first `--go` run is the next release.
+Decision 6 — releases on `inquinity/belvedere` — settled and applied 2026-09-28; every
+release since has gone out from there, and the tap holds only the cask.
