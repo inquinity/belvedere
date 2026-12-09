@@ -32,7 +32,7 @@ extension DocumentWindowController {
         palette.onOpen = { [weak self] url, target in
             self?.openSearchResult(url, in: target)
         }
-        palette.onRequestOpenFolder = { [weak self] in
+        palette.onRequestOpenFolder = {
             (NSApp.delegate as? AppDelegate)?.chooseFolderToOpen()
         }
         palette.onDismiss = { [weak self] in self?.fileSearchPalette = nil }

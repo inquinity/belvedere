@@ -33,7 +33,7 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 | **F14** | Drop a folder on a window or sidebar to open it | Works on the Dock icon only. Planned (decided 2026-12-09). | 2.3 |
 | **F19** | Quick Look repair setting | On `main`, unreleased: status plus guidance. Belvedere reads the extension's state and offers System Settings and copyable repair commands, never running them itself. Needs a hand test of whether the sandbox lets it read the state. | 2.3 |
 | **F7** | ⌘R reload from disk | The confirm-and-discard half is released (hand-tested in 2.2.0). Unreleased, on `main`: ⌘R on a file with no local changes re-reads it from disk without asking. Needs a hand test on a 2.3 build. | 2.3 |
-| **H20** | Compiler warnings to zero | `just build` prints 24 distinct warnings. Fix them, or record why one stays (policy: *Cleanup before release* in `docs/RELEASING.md`). | 2.3 |
+| **H20** | Compiler warnings to zero | Fixed on `chore/zero-warnings` (a Release build now prints none of its own); waiting on a hand check of the table context menu and the link bar's fade on a build. Two tooling notices stay, recorded in `docs/dead-code-notes.md`. | 2.3 |
 | **F15** | Search the text of files across the opened folder | Planned for 2.4 (decided 2026-12-09), on ⇧⌘F, beside Go to File on ⇧⌘O. | 2.4 |
 | **S7** | Trusted folders and bookmarks | Trust a folder, take a security-scoped bookmark, and drop the `/` read-only entitlement. Not planned (decided 2026-11-19). | — |
 | **F12** | Reword the “Continue” button on leaving edit mode | Idea: the word does not say the changes stay unsaved. | — |

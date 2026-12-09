@@ -55,3 +55,14 @@ anything this flags.
   Every note above still explains the entries it names. outskirts also reports unused parameters and imports,
   which Periphery did not; the `sender` parameters of target-action methods are the same `@objc` case as the
   third upstream round above.
+
+## Warnings
+
+A release build has no compiler warnings (*Cleanup before release* in `docs/RELEASING.md`). What stays, and why:
+
+### 2026-12-09
+- `appintentsmetadataprocessor: warning: Metadata extraction skipped, no AppIntents.framework dependency found`,
+  once per target, in every Xcode 27 build. Belvedere has no App Intents, so there is nothing to extract and the
+  tool says so. It comes from Xcode's build phase, not from our code, and a project setting that silenced it
+  would be a build-configuration change for no gain. Accepted; re-check if Xcode changes the wording or the
+  project gains an App Intent.
