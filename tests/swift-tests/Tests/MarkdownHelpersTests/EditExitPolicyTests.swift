@@ -60,18 +60,13 @@ final class EditExitPolicyTests: XCTestCase {
         XCTAssertFalse(Policy.isSaveCommandEnabled(hasUnsavedChanges: false))
     }
 
-    // With no unsaved changes, Revert to Saved re-reads the file from disk.
-    func testRevertIsOfferedForAnyDocumentWithAFile() {
-        XCTAssertTrue(Policy.isRevertCommandEnabled(hasFile: true))
+    func testRevertNeedsUnsavedChangesAndAFileToGoBackTo() {
+        XCTAssertTrue(Policy.isRevertCommandEnabled(hasUnsavedChanges: true, hasFile: true))
+        XCTAssertFalse(Policy.isRevertCommandEnabled(hasUnsavedChanges: false, hasFile: true))
     }
 
     func testAnUntitledDocumentHasNothingToRevertTo() {
-        XCTAssertFalse(Policy.isRevertCommandEnabled(hasFile: false))
-    }
-
-    func testOnlyDiscardingChangesNeedsConfirmation() {
-        XCTAssertTrue(Policy.revertNeedsConfirmation(hasUnsavedChanges: true))
-        XCTAssertFalse(Policy.revertNeedsConfirmation(hasUnsavedChanges: false))
+        XCTAssertFalse(Policy.isRevertCommandEnabled(hasUnsavedChanges: true, hasFile: false))
     }
 
     // Save As… writes a copy, so it is offered whether or not anything changed.
