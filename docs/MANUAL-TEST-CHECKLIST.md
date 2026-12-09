@@ -264,11 +264,31 @@ Settings ▸ General ▸ **Open documents in tabs** for the first row, then turn
 | With a window open, **File ▸ New** (⌘N) opens a separate window, not a tab, whether or not *Open documents in tabs* or macOS's *Prefer tabs* is on | ⌘N used to join the front window's tab group |
 | **File ▸ New Tab** (⌘T) still opens a tab | Tabs stay an explicit choice |
 | ⌘O in any window, then choose a file that is already open in another window: that window comes forward and no second copy opens | One file, one window. A file that is not open gets a new window |
-| Click a file in a window's sidebar: it loads in that window | Sidebar selection is not ⌘O |
+| Click a file in a window's sidebar that no window has: it loads in that window | Sidebar selection is not ⌘O |
+| In window A open `a.md`; in window B open `b.md` and its folder. In B, click `a.md` in the sidebar: A comes forward, B stays on `b.md`, and no second copy opens | One file, one window, from the sidebar too |
+| The same, with `a.md` open as a tab, as a minimized window, and in a window on another Space: that tab is selected, that window comes out of the Dock, or you are taken to it | Whichever way a window is hidden, it is the one shown |
+| In B, follow a Markdown link to `a.md#some-heading` while A has `a.md`: A comes forward scrolled to that heading, and B is unchanged | A link into an open file goes to it, fragment included |
+| In B, with a link to `a.md` followed earlier and then `b.md` followed after it, press Back to `a.md` while A has it open: A comes forward, B stays on `b.md`, and B's Back and Forward buttons are as they were | Back and Forward stop at a file another window owns; they never change B's history |
+| **Go to File** (⇧⌘O): choose a file another window has, once for each way the palette can open it (this tab, a new tab, a new window): that window comes forward each time | The palette follows the same rule, whichever open option you pick |
+| `ln -s a.md link.md` beside it, then open `link.md` with File ▸ Open while A has `a.md`: A comes forward | A symlink is the file it points at. The same for the `/private/var` spelling of a path |
+| In A, switch to edit mode and type something without saving. From B, open that file (sidebar, link, ⌘O): A comes forward with the typed text still there, and nothing asks or saves | A request for an open file must never touch its edits |
 | Open `relative-assets/` as a folder in window A and a different folder in window B. In B, open a document that links an image in A's folder with `../`: the image stays blocked in B | Each window has its own boundary |
 | Drag a tab out into its own window: its folder and what it may read stay what they were | The boundary belongs to the tab, and does not follow another window |
 | In Terminal, run `open "belvedere://file/<full path of a folder>"`: a sheet asks to open the folder, with Cancel and Open Folder. Cancel changes nothing; Open Folder shows the folder in the front window's sidebar | A link can come from a web page. Finder, the Dock and Open With open a folder without asking |
 | Settings ▸ General ▸ *Optimize renderer performance*: on by default. Quit every other copy of Belvedere first, and open the document with File ▸ Open in the copy under test: every copy is called *Belvedere* in Activity Monitor and shares one bundle ID, so a file opened from Finder can land in the other copy. In Activity Monitor choose View ▸ All Processes, Hierarchically and expand *Belvedere*: each reader page is a row called *about:*. With a document open, turn the setting off: one fewer *about:* row within a few seconds; the next document still opens. Turn it on again: about a second later the extra row is back | Off frees the prepared reader at once, not at the next window; on prepares one again while documents are open |
+
+### Rename onto a file another window shows
+
+Do no harm is the test: no edit is lost, no file on disk changes, a file can always still be opened.
+Window A shows `draft.md` and window B shows `final.md`. In Terminal run `mv draft.md final.md` (or rename
+in Finder and choose Replace).
+
+| Check | Why |
+|---|---|
+| Neither window edited: one window closes and one stays, on `final.md`; the one that stays is the window that already had `final.md` | Two windows must not keep one path |
+| A has unsaved edits (edit mode, typed, not saved) and B is clean: B closes and A stays with its text | A window with work in it never closes |
+| B has unsaved edits and A is clean: A closes and B stays | The same, the other way |
+| Both have unsaved edits: neither closes. Saving in one then raises the changed-on-disk sheet in the other, not a silent overwrite | Work is never discarded; the disk-change handling covers the rest |
 
 ## 5f. Link destination bar and Go to File
 

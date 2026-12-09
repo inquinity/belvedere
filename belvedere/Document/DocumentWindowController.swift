@@ -427,6 +427,10 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSTo
     func present(url: URL, intent: NavigationIntent) {
         let fragment = url.fragment?.removingPercentEncoding
         let url = Self.fileURLWithoutFragment(url)
+        // Before leaving edit mode: a file another window shows is brought
+        // forward and this window stays exactly as it is, history included
+        // (so Back and Forward to such a file stop here too).
+        if focusOtherWindowShowing(url, fragment: fragment) { return }
         let preserveEditMode = isEditing || pendingEditModeURL != nil
         if isEditing || hasPendingEditorChanges {
             requestEndEditing(keepAccessoryMounted: true) { [weak self] success in
@@ -446,6 +450,10 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSTo
             openFolder(url)
             return
         }
+
+        // Asked again here: another window can have taken the file while this
+        // one was leaving edit mode.
+        if focusOtherWindowShowing(url, fragment: fragment) { return }
 
         let split = documentWindow.contentViewController as? MainSplitViewController
         guard currentFileURL?.standardizedFileURL != url.standardizedFileURL else {
@@ -589,6 +597,7 @@ final class DocumentWindowController: NSWindowController, NSWindowDelegate, NSTo
         } else {
             loadFile(at: newURL, silentOnFailure: true)
         }
+        resolveDuplicateAfterRename()
     }
 
     static let didOfferDefaultHandlerKey = "belvedere.didOfferAsDefaultHandler"
