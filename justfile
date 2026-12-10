@@ -27,7 +27,7 @@ test *args:
 
 # shellcheck the fork's scripts (not upstream's tooling in scripts/), and check the shared files are current.
 lint:
-    shellcheck scripts/{build,bundle,bump-version,check-upstream,clean-app-registrations,compose-release-notes,install,make-acknowledgements,make-test-kit,outskirts,release,show-private-changes}.sh \
+    shellcheck scripts/{build,bundle,bump-version,check-upstream,clean-app-registrations,compose-release-notes,install,make-acknowledgements,make-test-kit,outskirts,release,show-private-changes,test-markdown-handler}.sh \
         scripts/test-kit/*.sh scripts/ver scripts/build-num scripts/build-id scripts/local-secret scripts/conventions-check
     scripts/conventions-check
 

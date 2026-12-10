@@ -19,7 +19,7 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 
 **2.2.0 shipped 2026-11-19** (tag `v2.2.0`, build 22): the export rewrite (F29), the third upstream round (H16) and Edit as plain text (F13).
 
-**Next (2.3.0, target version set 2026-12-09):** F30 (a file opens in one window only), F14 (drop a folder on a window), F19 (Quick Look status). F19 is on `main` and needs a hand test on a 2.3 build, with an open sandbox question to settle first. S7 was dropped from the plan on 2026-11-19: trusted folders and bookmarks are not wanted, and the `/` read-only entitlement stays.
+**Next (2.3.0, target version set 2026-12-09):** F30 (a file opens in one window only), F14 (drop a folder on a window), F19 (the Defaults pane: default app and Quick Look handler), all on `main` and hand-tested. S7 was dropped from the plan on 2026-11-19: trusted folders and bookmarks are not wanted, and the `/` read-only entitlement stays.
 
 **Then (2.4):** F15, search inside the files of the opened folder.
 
@@ -31,7 +31,7 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 |---|---|---|---|
 | **F30** | A file is open in at most one window | Opening a file another window or tab already has shows that one, from the sidebar, links, back and forward, Go to File, ⌘O and Finder. No second view and no read-only copy (decided 2026-12-09). Built on `main` once merged; needs a hand test (checklist 5e) before 2.3. | 2.3 |
 | **F14** | Drop a folder on a window or sidebar to open it | Done 2026-12-10 for 2.3, hand-tested (checklist 5b, Dropping on a window). Decided 2026-12-09: one folder opens in that window; Markdown files open as Open does; anything else, and two folders, do nothing. | 2.3 |
-| **F19** | Quick Look repair setting | On `main`, unreleased: status plus guidance. Belvedere reads the extension's state and offers System Settings and copyable repair commands, never running them itself. Needs a hand test of whether the sandbox lets it read the state. | 2.3 |
+| **F19** | Default app and Quick Look settings | Done 2026-12-10: a Settings ▸ Defaults pane shows which app opens Markdown and which previews it in Quick Look, and its buttons make Belvedere both, with no Terminal commands. Hand-tested by the owner 2026-12-10 (checklist, Defaults pane); `scripts/test-markdown-handler.sh` sets up the test. | 2.3 |
 | **F15** | Search the text of files across the opened folder | Planned for 2.4 (decided 2026-12-09), on ⇧⌘F, beside Go to File on ⇧⌘O. | 2.4 |
 | **S7** | Trusted folders and bookmarks | Trust a folder, take a security-scoped bookmark, and drop the `/` read-only entitlement. Not planned (decided 2026-11-19). | — |
 | **F12** | Reword the “Continue” button on leaving edit mode | Idea: the word does not say the changes stay unsaved. | — |

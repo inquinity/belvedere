@@ -410,11 +410,23 @@ check missed.
 - **"Save as PDF" in the system print panel can be pointed inside an application.** It is the one
   write path that does not go through the app-bundle guard, and the path is the reader's own choice.
 
-## Quick Look repair (Settings ▸ General ▸ Quick Look)
+## Defaults pane (Settings ▸ Defaults)
+
+Set up the failure first: with Markdown Preview installed, run `scripts/test-markdown-handler.sh --apply`
+(a dry run without `--apply`). It makes Markdown Preview the default app for every Markdown extension
+(macOS asks you to confirm), turns its Quick Look preview on and Belvedere's off, and resets Quick Look.
+`--app PATH` uses another app instead; one with no preview, such as VS Code, leaves Markdown with no
+Quick Look preview at all, which the pane shows as "No app".
+`--restore --apply` gives both back to Belvedere afterwards. A rebuilt dev build registers its preview
+again when launched, so run the script after launching the build under test.
 
 | Do | EXPECT / FAIL IF |
 |---|---|
-| Open Settings ▸ General and scroll to **Quick Look** | EXPECT the line reads **On** when the extension is enabled. FAIL IF it stays on "Checking…", or reads "Cannot tell" on an installed release build (the sandbox may forbid `pluginkit`; if so, record it in FORK-NOTES under the repair item) |
-| Turn the extension off in System Settings, then **Check Again** | EXPECT **Off** |
-| **Open Quick Look Extensions…** | EXPECT System Settings opens at Extensions |
-| **Copy Repair Commands**, paste into a text field | EXPECT four commands naming this app's path; the button reads **Copied** |
+| Open Settings | EXPECT **Defaults** in the sidebar right below General, and no Quick Look section left in General |
+| Open **Defaults** | EXPECT "Default Markdown Application" names the other app with its icon, and "Quick Look Handler" names Markdown Preview with Belvedere's preview off. FAIL IF either reads "Checking…" for more than a moment, or "Cannot tell" (PlugInKit could not be reached) |
+| Look at the layout | EXPECT the two status lines, then **Open Quick Look Extensions…** on its own line with its full title, then **Make Belvedere the Default App** and **Use Belvedere for Quick Look** side by side below it |
+| **Make Belvedere the Default App** | EXPECT macOS asks to confirm; after you confirm, the line names Belvedere, the message says Belvedere now opens Markdown files, the button is disabled, and double-clicking a `.md` file in Finder opens it in Belvedere |
+| **Use Belvedere for Quick Look** | EXPECT no Terminal and no prompt; the line reads Belvedere, the message names Markdown Preview as turned off, the button is disabled, and space on a `.md` file in Finder shows Belvedere's preview (check its Open with button) |
+| With QLTextView or another plain-text previewer on, **Use Belvedere for Quick Look** | EXPECT it stays on: only previews that name a Markdown type are turned off |
+| **Open Quick Look Extensions…**, turn Markdown Preview's back on, come back to Belvedere | EXPECT the line now reads "Belvedere or Markdown Preview" without reopening Settings, and the Quick Look button is enabled again |
+| Run a dev build beside the installed app and make it the default | EXPECT the line names Belvedere with "The copy at /Applications" under its label (dev builds only; a release never shows it), and no error: macOS keeps one default per app, not per copy, and may pick the installed one |
