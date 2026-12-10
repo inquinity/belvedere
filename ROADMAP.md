@@ -30,7 +30,7 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 | ID | Item | Where it stands | Release |
 |---|---|---|---|
 | **F30** | A file is open in at most one window | Opening a file another window or tab already has shows that one, from the sidebar, links, back and forward, Go to File, ⌘O and Finder. No second view and no read-only copy (decided 2026-12-09). Built on `main` once merged; needs a hand test (checklist 5e) before 2.3. | 2.3 |
-| **F14** | Drop a folder on a window or sidebar to open it | Works on the Dock icon only. Planned (decided 2026-12-09). | 2.3 |
+| **F14** | Drop a folder on a window or sidebar to open it | Done 2026-12-10 for 2.3, hand-tested (checklist 5b, Dropping on a window). Decided 2026-12-09: one folder opens in that window; Markdown files open as Open does; anything else, and two folders, do nothing. | 2.3 |
 | **F19** | Quick Look repair setting | On `main`, unreleased: status plus guidance. Belvedere reads the extension's state and offers System Settings and copyable repair commands, never running them itself. Needs a hand test of whether the sandbox lets it read the state. | 2.3 |
 | **F15** | Search the text of files across the opened folder | Planned for 2.4 (decided 2026-12-09), on ⇧⌘F, beside Go to File on ⇧⌘O. | 2.4 |
 | **S7** | Trusted folders and bookmarks | Trust a folder, take a security-scoped bookmark, and drop the `/` read-only entitlement. Not planned (decided 2026-11-19). | — |

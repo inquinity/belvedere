@@ -99,6 +99,14 @@ final class ContentViewController: NSViewController {
 
         webView = SpareReaderPool.shared.takeReader()
         webView.translatesAutoresizingMaskIntoConstraints = false
+        webView.installFileDrop(
+            operation: { FileDrop.operation(for: $0) },
+            perform: { [weak self] info in
+                guard FileDrop.outcome(for: info) != nil else { return nil }
+                guard let view = self?.view else { return false }
+                return FileDrop.perform(info, in: view)
+            }
+        )
         webView.heightDidChange = { [weak self] _ in
             guard let self else { return }
             // Image load / font reflow shifted layout — re-measure offsets.
@@ -925,7 +933,7 @@ private final class PreviewToolbarGutterView: NSView {
 ///
 /// Original dark mode leaves the native window background visible, including
 /// the centered-layout margin. Custom themes explicitly paint both surfaces.
-private final class DocumentBackgroundView: NSView {
+private final class DocumentBackgroundView: FileDropView {
 
     weak var scrollWheelTarget: NSView?
     var appearanceDidChange: (() -> Void)?

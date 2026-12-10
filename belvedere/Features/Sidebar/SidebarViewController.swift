@@ -37,7 +37,7 @@ final class SidebarViewController: NSViewController {
     private var titleOffset: Int { titleItem == nil ? 0 : 1 }
 
     override func loadView() {
-        let container = NSView()
+        let container = FileDropView()
 
         contentContainer = NSView()
         contentContainer.translatesAutoresizingMaskIntoConstraints = false

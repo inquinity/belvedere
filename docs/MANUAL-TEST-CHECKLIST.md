@@ -216,7 +216,23 @@ Go to File… (it was Search for Document) keeps ⇧⌘O. Open `tests/fixtures/r
 | Drop a folder on the Belvedere icon in the Dock: the folder opens, and the sidebar roots on it | `Info.plist` now declares folders as something it can open. Launch Services reads that when the app is first registered, so after a rebuild it may need `lsregister -f` on the app |
 | Belvedere is not the default for folders, and Finder's right-click menu offers no Open With for one | It is ranked Alternate, so it must never take over folders. Checked 2026-10-01: Finder shows no Open With for a folder, which is acceptable |
 
-Dropping a folder on a window is not covered yet.
+### Dropping on a window
+
+Drag from Finder. Use `tests/fixtures` (a folder), two folders, `.md` files, a `.png`, and an application.
+
+| Check | Why |
+|---|---|
+| Drop `tests/fixtures` on the reading view of a window that shows a file: the sidebar roots on it, the file stays as it was | The drop does what File ▸ Open Folder… does |
+| The same on the sidebar (files list and contents list), and on a window with no file open | Every part of the window takes it |
+| In edit mode (⌘E) with unsaved text, drop a folder on the editor: the folder opens, the text and cursor are untouched, and nothing asks | A boundary change must not touch an edit |
+| Drop two folders at once: the cursor shows no drop and nothing happens | One window shows one folder |
+| Drop one folder with a `.md` file in the same drag: only the folder opens | One drop does one thing |
+| Drop one or more `.md` files on the reading view or sidebar: each opens as Open would (a new window or tab per the tab setting); the shown file is not replaced; a file already open anywhere just comes forward | Same route as Open and the Dock, so one window per file holds |
+| Drop a `.md` file or the SVG fixture on the editor: CodeMirror inserts the file's text as it did before, and no window opens | In the editor only a folder is taken; anything else is the editor's own |
+| On the reading view, drop a `.png`, an `.app`, or `tests/fixtures/security/drop-on-reader.svg`: no drop cursor, and nothing happens. The page never navigates | Anything unrecognised does nothing, as the security fixture requires |
+| Select text in the editor and drag it within the editor: it still moves as before | A drag that is not a file is the editor's own |
+| Drag a folder over a window, then away without dropping: the cursor goes back to normal and nothing opened | |
+| In a document with a link to a folder (`[x](file:///tmp/)`), drag the rendered link onto the reading view: nothing opens | A drag that starts inside the app is never taken as a folder drop |
 
 ## 5c. Editing a table
 

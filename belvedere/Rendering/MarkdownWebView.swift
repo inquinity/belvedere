@@ -151,6 +151,15 @@ struct FindResult {
 final class MarkdownWebView: NSView, WKNavigationDelegate {
 
     let webView: WKWebView
+
+    /// Installed by the app's window so a file or folder dropped on the reader
+    /// is the window's to handle. See `PreviewWKWebView`.
+    func installFileDrop(operation: @escaping (NSDraggingInfo) -> NSDragOperation?,
+                         perform: @escaping (NSDraggingInfo) -> Bool?) {
+        guard let preview = webView as? PreviewWKWebView else { return }
+        preview.fileDropOperation = operation
+        preview.performFileDrop = perform
+    }
     var heightDidChange: ((CGFloat) -> Void)?
     /// Fires when a display() call has put the fresh article into the DOM —
     /// after the fast-path body swap completes, or after a full page load
@@ -1948,6 +1957,32 @@ extension MarkdownWebView: NSMenuItemValidation {
 }
 
 private final class PreviewWKWebView: WKWebView {
+    // A file or folder dropped from Finder goes to the app's own drop handling
+    // when the window has installed it (`MarkdownWebView.installFileDrop`), so WebKit
+    // never sees one to navigate to. Anything else dragged here, and every drop
+    // where none is installed (Quick Look), is left to WebKit, whose navigation
+    // policy refuses it.
+    var fileDropOperation: ((NSDraggingInfo) -> NSDragOperation?)?
+    /// nil when the drop is not a file drop.
+    var performFileDrop: ((NSDraggingInfo) -> Bool?)?
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        fileDropOperation?(sender) ?? super.draggingEntered(sender)
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        fileDropOperation?(sender) ?? super.draggingUpdated(sender)
+    }
+
+    override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        if let operation = fileDropOperation?(sender) { return operation != [] }
+        return super.prepareForDragOperation(sender)
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        if let handled = performFileDrop?(sender) { return handled }
+        return super.performDragOperation(sender)
+    }
     // Left clicks in the transparent titlebar strip stay native (window
     // drag) instead of being consumed by WebKit — see ChromeStripClickThrough.
     override func hitTest(_ point: NSPoint) -> NSView? {

@@ -627,6 +627,32 @@ private final class EditorBridge: NSObject, WKScriptMessageHandler {
 private final class EditorWKWebView: WKWebView {
     var appearanceDidChange: (() -> Void)?
 
+    // A folder dropped from Finder opens in the window (`FileDrop`). Every other
+    // drag is CodeMirror's own, as before: dropping a file here inserts its
+    // text, and selected text dragged within the editor moves. WebKit never
+    // gets a folder to navigate to.
+    private func isFolderDrop(_ sender: NSDraggingInfo) -> Bool {
+        if case .openFolder = FileDrop.outcome(for: sender) { return true }
+        return false
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        isFolderDrop(sender) ? .copy : super.draggingEntered(sender)
+    }
+
+    override func draggingUpdated(_ sender: NSDraggingInfo) -> NSDragOperation {
+        isFolderDrop(sender) ? .copy : super.draggingUpdated(sender)
+    }
+
+    override func prepareForDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        isFolderDrop(sender) || super.prepareForDragOperation(sender)
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        if isFolderDrop(sender) { return FileDrop.perform(sender, in: self) }
+        return super.performDragOperation(sender)
+    }
+
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
         appearanceDidChange?()
