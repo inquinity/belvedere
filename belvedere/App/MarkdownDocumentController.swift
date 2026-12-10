@@ -38,6 +38,17 @@ final class MarkdownDocumentController: NSDocumentController {
         }
         appDelegate?.documentOpenDidStart()
 
+        // One window per file. AppKit already hands back an open document for the
+        // same path; this also finds it by file identity (a symlink, another
+        // spelling of the path) and brings its window forward, selecting its tab.
+        if let shown = DocumentWindowController.controller(showing: url, excluding: nil),
+           let document = shown.document as? NSDocument {
+            // display: false asks for no window to be shown, so none is raised.
+            if displayDocument { shown.bringForward(scrollingTo: nil) }
+            completionHandler(document, true, nil)
+            return
+        }
+
         super.openDocument(
             withContentsOf: url,
             display: displayDocument,
