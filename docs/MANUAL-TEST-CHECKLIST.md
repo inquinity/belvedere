@@ -412,9 +412,13 @@ check missed.
 
 ## Defaults pane (Settings ▸ Defaults)
 
-Set up the failure first: install Markdown Preview (or use VS Code), make it the default for `.md` in
-Finder's Get Info ▸ Open with ▸ Change All, and turn Belvedere's preview off in System Settings ▸
-Login Items & Extensions ▸ Quick Look (or `pluginkit -e ignore -i com.altmansoftwaredesign.belvedere.quick-look`).
+Set up the failure first: with Markdown Preview installed, run `scripts/test-markdown-handler.sh --apply`
+(a dry run without `--apply`). It makes Markdown Preview the default app for every Markdown extension
+(macOS asks you to confirm), turns its Quick Look preview on and Belvedere's off, and resets Quick Look.
+`--app PATH` uses another app instead; one with no preview, such as VS Code, leaves Markdown with no
+Quick Look preview at all, which the pane shows as "No app".
+`--restore --apply` gives both back to Belvedere afterwards. A rebuilt dev build registers its preview
+again when launched, so run the script after launching the build under test.
 
 | Do | EXPECT / FAIL IF |
 |---|---|
