@@ -289,6 +289,7 @@ in Finder and choose Replace).
 | A has unsaved edits (edit mode, typed, not saved) and B is clean: B closes and A stays with its text | A window with work in it never closes |
 | B has unsaved edits and A is clean: A closes and B stays | The same, the other way |
 | Both have unsaved edits: neither closes. Saving in one then raises the changed-on-disk sheet in the other, not a silent overwrite | Work is never discarded; the disk-change handling covers the rest |
+| Window A opens `a.md` and follows a link to `b.md`; window B opens `a.md` again and has unsaved edits; window C has `c.md`. Run `mv -f a.md c.md`: B stays with its edits, C closes, and A (still on `b.md`) keeps its title and stays | AppKit used to close the window with edits and retitle A, because a document kept presenting the file it was opened with |
 
 ## 5f. Link destination bar and Go to File
 

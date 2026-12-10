@@ -135,4 +135,16 @@ final class MarkdownDocument: NSDocument {
         self.fileURL = fileURL
         updateChangeCount(.changeCleared)
     }
+
+    /// AppKit follows a move of the file by setting `fileURL` and, when another
+    /// open document already has the destination, closing that other document
+    /// without asking, whether or not its window holds unsaved edits. A
+    /// document also keeps presenting the file it was opened with after its
+    /// window has navigated elsewhere, so a rename of that first file moved a
+    /// window that no longer shows it and could close a third. Belvedere
+    /// follows moves itself: `FileWatcher` reports them and
+    /// `DocumentWindowController.handleRename(to:)` updates this document with
+    /// `replaceFileURL`, and `resolveDuplicateAfterRename()` decides which of
+    /// two windows on one path closes, never one with work in it.
+    override nonisolated func presentedItemDidMove(to newURL: URL) {}
 }
