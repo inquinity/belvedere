@@ -28,13 +28,16 @@ struct DefaultsSettingsView: View {
                 LabeledContent {
                     defaultAppLabel
                 } label: {
-                    Text(L("Opens Markdown files"))
-                    if MarkdownDefaultApp.isOtherCopy(defaultApp), let defaultApp {
-                        // macOS keeps one default per app, not per copy.
+                    Text(L("Default Markdown Application"))
+                    // macOS keeps one default per app, not per copy, so a test
+                    // build that asks to be the default may find the installed
+                    // copy named instead. Only a developer has two copies, so
+                    // only a dev build says which one it is.
+                    if AboutCopy.isDevelopmentBuild, MarkdownDefaultApp.isOtherCopy(defaultApp), let defaultApp {
                         Text(String(format: L("The copy at %@"), defaultApp.deletingLastPathComponent().path))
                     }
                 }
-                LabeledContent(L("Previews them in Quick Look")) {
+                LabeledContent(L("Quick Look Handler")) {
                     Text(quickLookText)
                         .multilineTextAlignment(.trailing)
                 }

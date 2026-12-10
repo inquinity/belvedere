@@ -42,6 +42,12 @@ enum AboutCopy {
         )
     }
 
+    /// Anything but a release build: one stamped with a commit, or run from
+    /// Xcode with no stamp. For developer-only detail in the UI.
+    static var isDevelopmentBuild: Bool {
+        Bundle.main.infoDictionary?["BelvedereBuildStamp"] as? String != "release"
+    }
+
     static func versionLabel(version: String, build: String, stamp: String?) -> String {
         let base = "\(version) build \(build)"
         switch stamp {

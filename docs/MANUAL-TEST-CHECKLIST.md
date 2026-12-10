@@ -419,10 +419,10 @@ Login Items & Extensions ▸ Quick Look (or `pluginkit -e ignore -i com.altmanso
 | Do | EXPECT / FAIL IF |
 |---|---|
 | Open Settings | EXPECT **Defaults** in the sidebar right below General, and no Quick Look section left in General |
-| Open **Defaults** | EXPECT "Opens Markdown files" names the other app with its icon, and "Previews them in Quick Look" names Markdown Preview with Belvedere's preview off. FAIL IF either reads "Checking…" for more than a moment, or "Cannot tell" (PlugInKit could not be reached) |
+| Open **Defaults** | EXPECT "Default Markdown Application" names the other app with its icon, and "Quick Look Handler" names Markdown Preview with Belvedere's preview off. FAIL IF either reads "Checking…" for more than a moment, or "Cannot tell" (PlugInKit could not be reached) |
 | Look at the layout | EXPECT the two status lines, then **Open Quick Look Extensions…** on its own line with its full title, then **Make Belvedere the Default App** and **Use Belvedere for Quick Look** side by side below it |
 | **Make Belvedere the Default App** | EXPECT macOS asks to confirm; after you confirm, the line names Belvedere, the message says Belvedere now opens Markdown files, the button is disabled, and double-clicking a `.md` file in Finder opens it in Belvedere |
 | **Use Belvedere for Quick Look** | EXPECT no Terminal and no prompt; the line reads Belvedere, the message names Markdown Preview as turned off, the button is disabled, and space on a `.md` file in Finder shows Belvedere's preview (check its Open with button) |
 | With QLTextView or another plain-text previewer on, **Use Belvedere for Quick Look** | EXPECT it stays on: only previews that name a Markdown type are turned off |
 | **Open Quick Look Extensions…**, turn Markdown Preview's back on, come back to Belvedere | EXPECT the line now reads "Belvedere or Markdown Preview" without reopening Settings, and the Quick Look button is enabled again |
-| Run a test build beside the installed app and make it the default | EXPECT the line names Belvedere with "The copy at /Applications" under its label, and no error: macOS keeps one default per app, not per copy, and may pick the installed one |
+| Run a dev build beside the installed app and make it the default | EXPECT the line names Belvedere with "The copy at /Applications" under its label (dev builds only; a release never shows it), and no error: macOS keeps one default per app, not per copy, and may pick the installed one |
