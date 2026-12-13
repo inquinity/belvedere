@@ -44,6 +44,7 @@ just lint                        # shellcheck the fork's scripts; shared files c
 just dead-code                   # outskirts scan; new findings fail (baseline: docs/dead-code-baseline.txt)
 just release                     # compose notes, bump the build number, release commit, signed tag
 just publish <stage> [--go]      # check, build, notarize, verify; push, draft, publish, cask need --go
+just release --dev               # a published dev build: only the signed tag dev-<v>-<n>; then publish <stage> --dev
 xcodebuild -project belvedere.xcodeproj -scheme belvedere -configuration Debug build
 ```
 

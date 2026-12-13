@@ -10,8 +10,12 @@ set -euo pipefail
 # result is universal (arm64 and x86_64) and is checked to be.
 #
 # --release additionally packages a signed, notarized DMG into ./dist. It is run by
-# `scripts/release.sh build`, from the signed tag `just release` made; the release notes
+# `scripts/release.sh build`, from the signed tag v<version> that `just release` made; the release notes
 # come from docs/release-notes/.
+#
+# --release --dev does the same for a published dev build (docs/RELEASING.md, "Dev track"): built from
+# the signed tag dev-<version>-<n> that `just release --dev` made, numbered <n>, stamped with the commit
+# like any dev build, and packaged as <name>-<version>-<n>.dmg.
 #
 # Source of truth: Version.xcconfig -> MARKETING_VERSION, CURRENT_PROJECT_VERSION. A build never edits it:
 # every build adds one to the build-number odometer (scripts/build-id) and passes the reading on the command line.
@@ -49,6 +53,7 @@ SIGNING_IDENTITY=""
 NOTARY_PROFILE=""
 
 release_flag=false
+dev_flag=false
 build_stamp=""
 work_dir=""
 
@@ -64,6 +69,8 @@ usage() {
     printf '%s\n' '                          identity and notary profile below --'
     printf '%s\n' '                          unlike a plain build, this does not fall'
     printf '%s\n' '                          back to an ad-hoc signature.'
+    printf '%s\n' '      --dev               With --release: a published dev build, from'
+    printf '%s\n' '                          the signed tag dev-<version>-<n> on HEAD.'
     printf '\n'
     printf '%b\n' "${COLOR_YELLOW}Notarization:${COLOR_RESET}"
     printf '%s\n' '  Signs with the Developer ID identity and notarizes if both'
@@ -97,6 +104,7 @@ parse_arguments() {
         case "$1" in
             -h|--help) usage; exit 0 ;;
             --release) release_flag=true; shift ;;
+            --dev) dev_flag=true; shift ;;
             *) die "unknown option: $1" ;;
         esac
     done
@@ -220,7 +228,7 @@ protect_bundled_documents() {
 # signing, and never touches the source tree.
 stamp_build() {
     local app_path=$1 stamp
-    if [[ "$release_flag" == "true" ]]; then
+    if [[ "$release_flag" == "true" && "$dev_flag" == "false" ]]; then
         stamp="release"
     else
         stamp="$("$PROJECT_ROOT/scripts/build-id" --commit)"
@@ -242,11 +250,13 @@ stamp_build() {
 # does not fall back to an ad-hoc signature: a "release" DMG that cannot pass
 # Gatekeeper on another Mac is not one worth producing silently.
 package_dmg() {
-    local app_path=$1 version=$2
+    local app_path=$1 version=$2 build=$3
     local staging_dir="$work_dir/dmg-staging"
     # No space in the filename: scripts/release.sh uploads this verbatim as
-    # the release asset, and the cask URL is cleaner without a %20.
+    # the release asset, and the cask URL is cleaner without a %20. A dev
+    # build's name carries its build number, as its tag does.
     local dmg_path="$DIST_DIR/$APP_NAME-$version.dmg"
+    [[ "$dev_flag" == "true" ]] && dmg_path="$DIST_DIR/$APP_NAME-$version-$build.dmg"
 
     print_colored "$COLOR_BRIGHTYELLOW" "* Packaging a disk image"
     mkdir -p "$staging_dir" "$DIST_DIR"
@@ -287,8 +297,20 @@ package_dmg() {
     print_colored "$COLOR_GREEN" "Verify on a second Mac before handing it out."
 }
 
+# The one signed tag dev-<version>-<n> on HEAD, printed; dies if there is none, more than one, or it does not verify.
+dev_tag_on_head() {
+    local version=$1 tags count
+    tags="$(git -C "$PROJECT_ROOT" tag --points-at HEAD --list "dev-$version-*")"
+    count="$(grep -c . <<<"$tags" || true)"
+    [[ "$count" == 1 ]] || die "--dev needs exactly one tag dev-$version-<n> on HEAD (found $count): run just release --dev first"
+    [[ "$tags" =~ ^dev-[0-9]+\.[0-9]+\.[0-9]+-[0-9]+$ ]] || die "$tags is not a dev-<version>-<n> tag"
+    git -C "$PROJECT_ROOT" tag -v "$tags" >/dev/null 2>&1 || die "$tags is not a signed tag that verifies"
+    printf '%s' "$tags"
+}
+
 main() {
     parse_arguments "$@"
+    [[ "$dev_flag" == "false" || "$release_flag" == "true" ]] || die "--dev is only for --release; a plain build is already a dev build"
 
     require_command xcodebuild
     require_command codesign
@@ -321,10 +343,17 @@ main() {
     if [[ "$release_flag" == "true" ]]; then
         # A release is built from the signed tag the release commit carries, and from nothing else.
         [[ -z "$(git -C "$PROJECT_ROOT" status --porcelain)" ]] || die "--release needs a clean working tree"
-        git -C "$PROJECT_ROOT" tag -v "v$version" >/dev/null 2>&1 \
-            && [[ "$(git -C "$PROJECT_ROOT" rev-parse "v${version}^{commit}")" == "$(git -C "$PROJECT_ROOT" rev-parse HEAD)" ]] \
-            || die "--release needs HEAD to be the signed tag v$version: run just release first"
-        build="$("$PROJECT_ROOT/scripts/build-id" --release --number)"
+        if [[ "$dev_flag" == "true" ]]; then
+            # A published dev build takes the number its tag recorded; the odometer counted it then.
+            local dev_tag
+            dev_tag="$(dev_tag_on_head "$version")"
+            build="${dev_tag##*-}"
+        else
+            git -C "$PROJECT_ROOT" tag -v "v$version" >/dev/null 2>&1 \
+                && [[ "$(git -C "$PROJECT_ROOT" rev-parse "v${version}^{commit}")" == "$(git -C "$PROJECT_ROOT" rev-parse HEAD)" ]] \
+                || die "--release needs HEAD to be the signed tag v$version: run just release first"
+            build="$("$PROJECT_ROOT/scripts/build-id" --release --number)"
+        fi
     else
         build="$("$PROJECT_ROOT/scripts/build-id" --bump --number)"
     fi
@@ -397,7 +426,7 @@ main() {
         print_colored "$COLOR_GREEN" "Build: Version $version build $build · $build_stamp"
     fi
 
-    [[ "$release_flag" == "true" ]] && package_dmg "$output_app" "$version"
+    [[ "$release_flag" == "true" ]] && package_dmg "$output_app" "$version" "$build"
 
     return 0
 }

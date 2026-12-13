@@ -32,7 +32,7 @@ just publish verify        # the app is the release build of the tag; Gatekeeper
 just publish push --go     # main and the tag to origin
 just publish draft --go    # the GitHub Release, as a draft with the DMG
 just publish publish --go  # make it public, after checking the download against the recorded SHA-256
-just publish cask --go --tap <path to the tap clone>   # bump + audit + commit the cask in the tap clone
+just publish cask --go --tap <path to the tap clone>   # bump + audit + commit belvedere and belvedere@dev in the tap clone
 git -C <tap clone> push    # separate approval: the tap is shared
 
 # 6. Start the next version:
@@ -45,6 +45,36 @@ brew update && brew upgrade --cask belvedere
 `just release` refuses to run with a dirty working tree, or when the target version is not above the
 latest release tag; commit or stash anything unrelated first, including docs whose claims the release
 makes stale.
+
+## Dev builds
+
+A published dev build is the dev track of `docs/RELEASING.md`: signed and notarized like a release,
+published as a GitHub pre-release that is never Latest, and installed only through the `belvedere@dev`
+cask. The release cask never sees it. It can come from any commit, so a fix branch can be tried on
+another Mac before it merges; pushing its tag publishes that commit.
+
+```bash
+# 1. Notes must compose, as for a release (UNRELEASED.md is read, not moved).
+# 2. Tag it: the next build number n, the signed tag dev-<v>-<n> on HEAD. No commit, nothing built or pushed.
+just release --dev
+
+# 3. On this Mac, from the tag:
+just publish build --dev      # dist/Belvedere-<v>-<n>.dmg; About shows "<v> build <n> · <commit>"
+just publish notarize --dev
+just publish verify --dev
+
+# 4. Outside this Mac (each needs --go):
+just publish push --dev --go      # the tag only, never main
+just publish draft --dev --go     # a draft pre-release, not Latest
+just publish publish --dev --go   # public, still a pre-release
+just publish cask --dev --go --tap <path to the tap clone>   # belvedere@dev only
+git -C <tap clone> push           # separate approval
+```
+
+There is no `record` for a dev build. A release's `cask` stage writes `belvedere@dev` as well as
+`belvedere`, so dev-track Macs move on to the release; it leaves `@dev` alone if `@dev` already holds a
+newer build. `@dev`'s version is `<v>,<n>`, so `brew upgrade` sees a dev build of 2.4.0 and the 2.4.0
+release as different versions.
 
 ## Key decisions
 

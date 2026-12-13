@@ -52,10 +52,17 @@ notes:
 bump segment:
     scripts/bump-version.sh {{ segment }}
 
-# Prepare a release: the odometer's next build number, composed notes, commit "Release <v> build <n>", signed tag. Builds and pushes nothing.
-release: _require-clean _require-notes
+# Prepare a release: next build number, composed notes, commit "Release <v> build <n>", signed tag v<v>. --dev: only the signed tag dev-<v>-<n>. Builds and pushes nothing.
+release *args: _require-clean _require-notes
     #!/usr/bin/env bash
     set -euo pipefail
+    dev=false
+    for arg in {{ args }}; do
+        case "$arg" in
+            --dev) dev=true ;;
+            *) echo "unknown argument: $arg (the only one is --dev)" >&2; exit 2 ;;
+        esac
+    done
     v="$(scripts/ver)"
     latest="$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sed 's/^v//' | sort -V | tail -n 1)"
     if [[ -n "$latest" ]]; then
@@ -63,6 +70,18 @@ release: _require-clean _require-notes
         if [[ "$latest" == "$v" || "$top" != "$v" ]]; then
             echo "target $v is not above the latest release v$latest: raise it with just bump <minor|major>" >&2; exit 1
         fi
+    fi
+    if [[ "$dev" == true ]]; then
+        # A dev build changes nothing in the tree: the tag alone records its version and build number.
+        existing="$(git tag --points-at HEAD --list "dev-$v-*")"
+        if [[ -n "$existing" ]]; then
+            echo "HEAD already carries the dev tag $existing: publish that, or commit something new" >&2; exit 1
+        fi
+        n="$(scripts/build-id --bump --number)"
+        git tag -s "dev-$v-$n" -m "{{ name }} $v build $n (dev build)"
+        printf '\nTagged dev-%s-%s (signed). Next: just publish check --dev, build, notarize, verify; then push, draft, publish, cask with --dev --go\n\n' "$v" "$n"
+        scripts/release.sh check --dev
+        exit 0
     fi
     n="$(scripts/bump-version.sh build)"
     notes="docs/release-notes/$v.md"
