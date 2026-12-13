@@ -27,8 +27,9 @@ enum AboutCopy {
     /// (the odometer `scripts/build-id` keeps, a whole number) and the commit it was built from:
     /// "2.2.1 build 23 · 1a2b3c4+".
     ///
-    /// `scripts/build.sh` stamps the commit into `BelvedereBuildStamp` (`--release` stamps "release"), and
-    /// passes the build number as CFBundleVersion. A build with no stamp -- one run from Xcode -- still says
+    /// `scripts/build.sh` stamps the commit into `BelvedereBuildStamp` (`--release` stamps "release"; a
+    /// published dev build, `--release --dev`, stamps its commit like any dev build), and passes the build
+    /// number as CFBundleVersion. A build with no stamp -- one run from Xcode -- still says
     /// it is a dev build, rather than passing for a release.
     ///
     /// Bare, with no "Version" prefix: the standard About panel supplies that

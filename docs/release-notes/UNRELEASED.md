@@ -7,4 +7,6 @@ scripts/compose-release-notes.sh builds <version>.md from this file; this commen
 are dropped.
 -->
 
-_(nothing yet)_
+- **Dev builds through Homebrew.** `brew install --cask belvedere@dev` follows the newest of the latest
+  release and the latest dev build, so you can try changes before they are released. It replaces the
+  `belvedere` cask rather than sitting beside it; see the README.

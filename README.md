@@ -52,6 +52,19 @@ You can also download the latest release directly, as a DMG, from this repositor
 [Releases](https://github.com/inquinity/belvedere/releases) page — the same file the cask
 installs.
 
+**Dev builds.** To try changes before they are released, install `belvedere@dev` instead: it
+follows whichever is newer, the latest release or the latest dev build. Dev builds are signed and
+notarized like releases, appear as pre-releases on the Releases page, and show their commit in
+About (`2.4.0 build 41 · 1a2b3c4`). Both casks install the same app, so only one can be installed
+at a time, and your settings carry across a switch:
+
+```sh
+brew uninstall --cask belvedere
+brew install --cask belvedere@dev    # if you trusted only the belvedere cask, trust belvedere@dev too
+```
+
+Back to releases only: `brew uninstall --cask belvedere@dev`, then `brew install --cask belvedere`.
+
 ## Screenshots
 
 <p align="center">
