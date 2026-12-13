@@ -19,9 +19,9 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 
 **2.2.0 shipped 2026-11-19** (tag `v2.2.0`, build 22): the export rewrite (F29), the third upstream round (H16) and Edit as plain text (F13).
 
-**Next (2.3.0, target version set 2026-12-09):** F30 (a file opens in one window only), F14 (drop a folder on a window), F19 (the Defaults pane: default app and Quick Look handler), all on `main` and hand-tested. S7 was dropped from the plan on 2026-11-19: trusted folders and bookmarks are not wanted, and the `/` read-only entitlement stays.
+**2.3.0 shipped 2026-12-10** (tag `v2.3.0`, build 37): a file opens in one window only (F30), drop a folder on a window (F14), the Defaults pane for the default app and Quick Look handler (F19), and tables with trailing spaces in the editor (F31). Four of F30's hand-test rows are still to run (see its row under Done). S7 was dropped from the plan on 2026-11-19: trusted folders and bookmarks are not wanted, and the `/` read-only entitlement stays.
 
-**Then (2.4):** F15, search inside the files of the opened folder.
+**Next (2.4):** F15, search inside the files of the opened folder. Dev builds can now be published to the `belvedere@dev` cask before a release (H22). `Version.xcconfig` targets 2.3.1 until `just bump minor` raises it.
 
 **Unscheduled:** the ideas, upstream work and housekeeping under Open.
 
@@ -29,9 +29,6 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 
 | ID | Item | Where it stands | Release |
 |---|---|---|---|
-| **F30** | A file is open in at most one window | Opening a file another window or tab already has shows that one, from the sidebar, links, back and forward, Go to File, ⌘O and Finder. No second view and no read-only copy (decided 2026-12-09). Built on `main` once merged; needs a hand test (checklist 5e) before 2.3. | 2.3 |
-| **F14** | Drop a folder on a window or sidebar to open it | Done 2026-12-10 for 2.3, hand-tested (checklist 5b, Dropping on a window). Decided 2026-12-09: one folder opens in that window; Markdown files open as Open does; anything else, and two folders, do nothing. | 2.3 |
-| **F19** | Default app and Quick Look settings | Done 2026-12-10: a Settings ▸ Defaults pane shows which app opens Markdown and which previews it in Quick Look, and its buttons make Belvedere both, with no Terminal commands. Hand-tested by the owner 2026-12-10 (checklist, Defaults pane); `scripts/test-markdown-handler.sh` sets up the test. | 2.3 |
 | **F15** | Search the text of files across the opened folder | Planned for 2.4 (decided 2026-12-09), on ⇧⌘F, beside Go to File on ⇧⌘O. | 2.4 |
 | **S7** | Trusted folders and bookmarks | Trust a folder, take a security-scoped bookmark, and drop the `/` read-only entitlement. Not planned (decided 2026-11-19). | — |
 | **F12** | Reword the “Continue” button on leaving edit mode | Idea: the word does not say the changes stay unsaved. | — |
@@ -46,6 +43,15 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 ## Done
 
 Newest release first.
+
+### 2.3.0 (released 2026-12-10)
+
+| ID | Item | Outcome |
+|---|---|---|
+| **F30** | A file is open in at most one window | Opening a file another window or tab already has shows that one, from the sidebar, links, back and forward, Go to File, ⌘O, Finder and the Dock, matched by file identity (symlinks and other spellings of a path included). A rename onto a path another window shows never closes a window with edits. Hand-tested 2026-12-09 except four rows of checklist 5e, still to run: a minimized window, a window on another Space, Go to File, and ⌘O. |
+| **F14** | Drop a folder on a window or sidebar to open it | One folder opens in that window; Markdown files open as Open does; anything else, and two folders, do nothing (decided 2026-12-09). Hand-tested 2026-12-10 (checklist 5b, Dropping on a window). |
+| **F19** | Default app and Quick Look settings | A Settings ▸ Defaults pane shows which app opens Markdown and which previews it in Quick Look, and its buttons make Belvedere both, with no Terminal commands. Hand-tested by the owner 2026-12-10 (checklist, Defaults pane); `scripts/test-markdown-handler.sh` sets up the test. |
+| **F31** | Editor showed a table with trailing spaces as raw text | A table whose lines end in two spaces (as in `samples/full.md`) now gets the grid and the Row/Column menu in the editor. Editing it drops the trailing spaces. Hand-tested 2026-12-09. |
 
 ### 2.2.0 (released 2026-11-19)
 
@@ -154,9 +160,9 @@ Newest release first.
 
 | ID | Item | Outcome |
 |---|---|---|
+| **H22** | Publish dev builds before a release | Done 2026-12-13, not yet used end to end. `just release --dev` tags a dev build `dev-<version>-<build>` (never a `v` tag, so never a release); `just publish <stage> --dev` builds, notarizes and publishes it as a GitHub pre-release and moves only the `belvedere@dev` cask, which also follows each release. The two casks conflict, so a Mac is on one track. The first real dev build is the first full test. The convention is shared in `docs/RELEASING.md`. |
 | **H19** | Keep the notary profile name out of the public repo | Done 2026-12-09. `scripts/build.sh` no longer defaults the signing identity or the notary profile. Both are read through the shared `scripts/local-secret`: the environment, then the git-ignored `Secrets.xcconfig` (copy `Secrets.xcconfig.example`), then, for the identity only, the keychain's single Developer ID identity. `--release` stops and names the missing setting. (First listed as H8; see *ID mapping* in FORK-NOTES.) |
 | **F7** | ⌘R reload from disk | Done. With unsaved edits, ⌘R (Revert to Saved) asks and then discards them: released and hand-tested in 2.2.0. Re-reading an unchanged file was added and then dropped on 2026-12-09 (never released); not planned, see the fork notes. |
-| **F31** | Editor showed a table with trailing spaces as raw text | Done 2026-12-09, hand-tested. A table whose lines end in two spaces (as in `samples/full.md`) now gets the grid and the Row/Column menu in the editor. Editing it drops the trailing spaces. |
 | **H20** | Compiler warnings to zero | Done 2026-12-09. A Release build prints none of its own; the link bar's fade and the table context menu are hand-tested. Two tooling notices stay, recorded in `docs/dead-code-notes.md`. |
 | **H21** | Cleanup before release is policy | Done 2026-12-09, in the shared conventions (*Cleanup before release* in `docs/RELEASING.md`): warnings, dead code, docs checked against the tree and stray builds are cleaned up before a release, or the reason they stay is written down. |
 | **H18** | Sign release tags | Done 2026-11-30. `just release` makes a signed tag (`git tag -s`) and `scripts/release.sh` refuses a tag that fails `git tag -v`. Tags before v2.2.1 stay unsigned. (First listed as H7; see *ID mapping* in FORK-NOTES.) |
