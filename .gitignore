@@ -39,6 +39,9 @@ Package.resolved
 # The app's own pin is tracked: it records which swift-markdown and swift-cmark
 # versions a release was built from, and a fresh clone must resolve to the same.
 !belvedere.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+# The test package's pin is tracked too: `just test` runs with automatic resolution off, so
+# a fresh clone or worktree (a release's check stage) needs it, and it must match the app's.
+!tests/swift-tests/Package.resolved
 Secrets.xcconfig
 
 .build/
