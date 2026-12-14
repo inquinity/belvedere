@@ -31,7 +31,7 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 |---|---|---|---|
 | **F15** | Search the text of files across the opened folder | Planned for 2.4 (decided 2026-12-09), on ⇧⌘F, beside Go to File on ⇧⌘O. | 2.4 |
 | **S7** | Trusted folders and bookmarks | Trust a folder, take a security-scoped bookmark, and drop the `/` read-only entitlement. Not planned (decided 2026-11-19). | — |
-| **F32** | Bug: Go to File's Option-Return opens nothing | Found 2026-12-13 in F30's hand test. Option-Return should open the chosen file in a new window; instead the palette stays open and a line break is typed into its field. Return and Command-Return work. Option-Return reaches the field as `insertNewlineIgnoringFieldEditor:`, which `FileSearchPanelController` does not handle. | — |
+| **F32** | Bug: Go to File's Option-Return opened nothing | Done 2026-12-13, hand-tested on 2.3.1 build 41. Option-Return now opens the chosen file in a new window (or brings forward the window that has it), as documented; before, the palette stayed open and a line break was typed into its field. Found in F30's hand test. | next |
 | **F12** | Reword the “Continue” button on leaving edit mode | Idea: the word does not say the changes stay unsaved. | — |
 | **F18** | Bug, unconfirmed: stray whitespace after an italic table cell | Seen once while editing; not reproduced. The editor reads a cell with `innerText`, a suspect. | — |
 | **UC1** | Offer click-to-load upstream | As its own PR. The containment PR (#337) was closed 2026-10-01; the maintainer would revisit strict folder boundaries "with a clear experience for blocked images", which is what this is. | — |

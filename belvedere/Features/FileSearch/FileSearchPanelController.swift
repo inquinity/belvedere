@@ -12,11 +12,7 @@ import Cocoa
 @MainActor
 final class FileSearchPanelController: NSViewController {
 
-    enum OpenTarget {
-        case currentTab
-        case newTab
-        case newWindow
-    }
+    typealias OpenTarget = FileSearchOpenTarget
 
     /// Called with the chosen file once the panel has gone. The controller
     /// dismisses itself first — see `activateSelection`.
@@ -514,6 +510,14 @@ extension FileSearchPanelController: NSTextFieldDelegate {
     func control(_ control: NSControl,
                  textView: NSTextView,
                  doCommandBy commandSelector: Selector) -> Bool {
+        let modifiers = NSEvent.modifierFlags
+        if let target = FileSearchReturnCommand.target(
+            forCommand: NSStringFromSelector(commandSelector),
+            command: modifiers.contains(.command),
+            option: modifiers.contains(.option)
+        ) {
+            return activateSelection(target: target)
+        }
         switch commandSelector {
         case #selector(NSResponder.moveUp(_:)):
             moveSelection(by: -1)
@@ -538,13 +542,6 @@ extension FileSearchPanelController: NSTextFieldDelegate {
         case #selector(NSResponder.pageDown(_:)), #selector(NSResponder.scrollPageDown(_:)):
             moveSelection(by: visibleRowCount)
             return true
-        case #selector(NSResponder.insertNewline(_:)), #selector(NSResponder.insertLineBreak(_:)):
-            // Option-Return arrives as a line break rather than a newline, so
-            // both spellings funnel through the same modifier check.
-            let modifiers = NSEvent.modifierFlags
-            if modifiers.contains(.command) { return activateSelection(target: .newTab) }
-            if modifiers.contains(.option) { return activateSelection(target: .newWindow) }
-            return activateSelection(target: .currentTab)
         case #selector(NSResponder.cancelOperation(_:)):
             // The field would otherwise just clear itself, which is not what
             // Escape means when a palette is up.
