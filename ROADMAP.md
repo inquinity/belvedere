@@ -19,7 +19,7 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 
 **2.2.0 shipped 2026-11-19** (tag `v2.2.0`, build 22): the export rewrite (F29), the third upstream round (H16) and Edit as plain text (F13).
 
-**2.3.0 shipped 2026-12-10** (tag `v2.3.0`, build 37): a file opens in one window only (F30), drop a folder on a window (F14), the Defaults pane for the default app and Quick Look handler (F19), and tables with trailing spaces in the editor (F31). Four of F30's hand-test rows are still to run (see its row under Done). S7 was dropped from the plan on 2026-11-19: trusted folders and bookmarks are not wanted, and the `/` read-only entitlement stays.
+**2.3.0 shipped 2026-12-10** (tag `v2.3.0`, build 37): a file opens in one window only (F30), drop a folder on a window (F14), the Defaults pane for the default app and Quick Look handler (F19), and tables with trailing spaces in the editor (F31). S7 was dropped from the plan on 2026-11-19: trusted folders and bookmarks are not wanted, and the `/` read-only entitlement stays.
 
 **Next (2.4):** F15, search inside the files of the opened folder. Dev builds can now be published to the `belvedere@dev` cask before a release (H22). `Version.xcconfig` targets 2.3.1 until `just bump minor` raises it.
 
@@ -31,6 +31,7 @@ not. Older notes use earlier numbering; the mapping is in FORK-NOTES, *ID mappin
 |---|---|---|---|
 | **F15** | Search the text of files across the opened folder | Planned for 2.4 (decided 2026-12-09), on ⇧⌘F, beside Go to File on ⇧⌘O. | 2.4 |
 | **S7** | Trusted folders and bookmarks | Trust a folder, take a security-scoped bookmark, and drop the `/` read-only entitlement. Not planned (decided 2026-11-19). | — |
+| **F32** | Bug: Go to File's Option-Return opens nothing | Found 2026-12-13 in F30's hand test. Option-Return should open the chosen file in a new window; instead the palette stays open and a line break is typed into its field. Return and Command-Return work. Option-Return reaches the field as `insertNewlineIgnoringFieldEditor:`, which `FileSearchPanelController` does not handle. | — |
 | **F12** | Reword the “Continue” button on leaving edit mode | Idea: the word does not say the changes stay unsaved. | — |
 | **F18** | Bug, unconfirmed: stray whitespace after an italic table cell | Seen once while editing; not reproduced. The editor reads a cell with `innerText`, a suspect. | — |
 | **UC1** | Offer click-to-load upstream | As its own PR. The containment PR (#337) was closed 2026-10-01; the maintainer would revisit strict folder boundaries "with a clear experience for blocked images", which is what this is. | — |
@@ -48,7 +49,7 @@ Newest release first.
 
 | ID | Item | Outcome |
 |---|---|---|
-| **F30** | A file is open in at most one window | Opening a file another window or tab already has shows that one, from the sidebar, links, back and forward, Go to File, ⌘O, Finder and the Dock, matched by file identity (symlinks and other spellings of a path included). A rename onto a path another window shows never closes a window with edits. Hand-tested 2026-12-09 except four rows of checklist 5e, still to run: a minimized window, a window on another Space, Go to File, and ⌘O. |
+| **F30** | A file is open in at most one window | Opening a file another window or tab already has shows that one, from the sidebar, links, back and forward, Go to File, ⌘O, Finder and the Dock, matched by file identity (symlinks and other spellings of a path included). A rename onto a path another window shows never closes a window with edits. Hand-tested 2026-12-09, and the last four rows of checklist 5e (a minimized window, a window on another Space, Go to File, ⌘O) on 2026-12-13 with 2.3.1 build 39. That test found F32, a Go to File bug F30 did not cause. |
 | **F14** | Drop a folder on a window or sidebar to open it | One folder opens in that window; Markdown files open as Open does; anything else, and two folders, do nothing (decided 2026-12-09). Hand-tested 2026-12-10 (checklist 5b, Dropping on a window). |
 | **F19** | Default app and Quick Look settings | A Settings ▸ Defaults pane shows which app opens Markdown and which previews it in Quick Look, and its buttons make Belvedere both, with no Terminal commands. Hand-tested by the owner 2026-12-10 (checklist, Defaults pane); `scripts/test-markdown-handler.sh` sets up the test. |
 | **F31** | Editor showed a table with trailing spaces as raw text | A table whose lines end in two spaces (as in `samples/full.md`) now gets the grid and the Row/Column menu in the editor. Editing it drops the trailing spaces. Hand-tested 2026-12-09. |
